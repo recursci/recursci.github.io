@@ -1,0 +1,301 @@
+#comparison {
+  --cmp-blue: #88c5ff;
+  --cmp-gold: #ffdb83;
+  --cmp-red: #ff777c;
+  --cmp-sub: #a3b6cf;
+  --cmp-line: rgba(156, 193, 240, .16);
+  color: #eff5ff;
+  container: comparison / inline-size;
+  font-variant-numeric: tabular-nums;
+}
+#comparison button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color .18s, color .18s, border-color .18s;
+}
+#comparison :is(button, .cmp-table-wrap):focus-visible {
+  outline: 2px solid var(--cmp-blue);
+  outline-offset: -2px;
+}
+#comparison .cmp-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#comparison .cmp-tabs button {
+  position: relative;
+  padding: 12px 4px;
+  color: var(--cmp-sub);
+  font-weight: 500;
+  font-size: clamp(14px, 1.55cqi, 17px);
+  border-bottom: 1px solid var(--cmp-line);
+}
+#comparison .cmp-tabs button:hover,
+#comparison #subtabs button:hover,
+#comparison .cmp-metrics button:hover {
+  color: white;
+  background-color: #a0caff0b;
+}
+#comparison .cmp-tabs [aria-selected="true"] {
+  color: white;
+  border-color: var(--cmp-blue);
+  background: linear-gradient(transparent, #458fe528);
+}
+#comparison .cmp-tabs [aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--cmp-blue);
+  box-shadow: 0 1px 15px #559eff85;
+}
+#comparison #task-question {
+  font: 500 clamp(19px, 2.2cqi, 24px)/1.4 var(--display, sans-serif);
+  letter-spacing: -.02em;
+  color: #e1edff;
+  max-width: none;
+  margin: 18px 0 14px;
+}
+#comparison #subtabs:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+#comparison #subtabs button,
+#comparison .cmp-metrics button {
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  border-radius: 6px;
+  color: var(--cmp-sub);
+}
+#comparison #subtabs button[aria-pressed="true"],
+#comparison .cmp-metrics button[aria-pressed="true"] {
+  color: #b7dcff;
+  background: #62acff26;
+}
+#comparison #cmp-cut {
+  margin-left: auto;
+  color: var(--cmp-sub);
+  font: 13px/1.5 var(--mono, monospace);
+}
+
+/* One comparison surface. The full table can scroll without moving the graph. */
+#comparison .cmp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  background-color: rgba(6, 13, 25, .87);
+  border: 1px solid var(--cmp-line);
+  border-radius: var(--radius, 16px);
+  overflow: hidden;
+}
+#comparison .cmp-table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #a0c5f055 transparent;
+}
+#comparison #result-table {
+  width: 100%;
+  height: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  line-height: 1.35;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: right;
+}
+#comparison #result-table :is(th,td) {
+  border-bottom: 1px solid #91bfee18;
+  padding: 8px clamp(6px, .8cqi, 11px);
+  font-weight: 400;
+}
+#comparison #result-table :is(th,td):last-child {
+  padding-right: 1.4cqi;
+}
+#comparison #result-table thead th {
+  background: #95bbf010;
+  color: #a7bcd5;
+  padding-block: 11px;
+  font-size: 12px;
+  font-weight: 500;
+}
+#comparison #result-table th:first-child {
+  text-align: left;
+  padding-left: 1.5cqi;
+}
+#comparison #result-table :is(th,td):where(:nth-child(n+2):nth-child(-n+4)) {
+  text-align: center;
+  color: var(--cmp-sub);
+}
+#comparison #result-table td:nth-child(n+5) {
+  font: 13px/1.35 var(--mono, monospace);
+  color: #cbd8ec;
+}
+#comparison #result-table .cmp-row th {
+  padding-block: 0;
+}
+#comparison .cmp-row button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+  min-height: 36px;
+}
+#comparison .cmp-row { cursor: pointer; }
+#comparison .cmp-row:hover { background-color: #7ec2ff0f; }
+#comparison #result-table .cmp-row td:nth-child(n+5):hover {
+  box-shadow: inset 0 0 0 1px #89c8ff88;
+  color: #f1f8ff;
+}
+#comparison #result-table .cmp-group th {
+  padding-block: 8px;
+  color: #94b7de;
+  background-color: #4c7ebb16;
+  font-size: 12px;
+  font-weight: 500;
+}
+#comparison #result-table .cmp-active {
+  background-color: #579eff0d;
+  color: #e8f4ff;
+}
+#comparison #result-table .cmp-selected :is(th,td) {
+  color: #a3d2ff;
+  background-color: #3c9cff29;
+}
+#comparison #result-table .ours :is(th,td) {
+  background-color: #ffd26817;
+  color: var(--cmp-gold);
+  padding-block: 11px;
+  font-weight: 600;
+  border-bottom: none;
+}
+#comparison #result-table :is(.cmp-selected,.ours) th { box-shadow: inset 3px 0 0 currentColor; }
+
+/* Selected pair with zero-based, paired columns and direct value labels. */
+#comparison .cmp-chart {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 17px;
+  min-width: 0;
+  padding: 18px clamp(14px, 1.8cqi, 24px);
+  background: radial-gradient(ellipse at 50% 60%, #1535624f, transparent 76%), #0d1a305e;
+  border-left: 1px solid var(--cmp-line);
+}
+#comparison .cmp-summary {
+  width: min(100%, 346px);
+  display: grid;
+  align-content: center;
+  gap: 18px;
+}
+#comparison .cmp-metrics {
+  display: flex;
+  padding: 3px;
+  background-color: #030716a6;
+  border-radius: 8px;
+}
+#comparison .cmp-metrics button {
+  flex: 1;
+  padding: 7px 5px;
+  font: 500 13px/1.5 var(--mono, monospace);
+}
+#comparison .cmp-outcome {
+  text-align: center;
+  line-height: 1;
+}
+#comparison .cmp-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#comparison .cmp-outcome strong {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  color: var(--cmp-red);
+  font: 550 clamp(35px, 4.6cqi, 55px)/1.06 var(--display, sans-serif);
+  letter-spacing: -.04em;
+}
+#comparison .cmp-outcome strong svg {
+  width: .71em;
+  align-self: center;
+  margin-right: .16em;
+}
+#comparison .cmp-outcome strong span { font-size: .66em; margin-left: .04em; }
+#comparison .cmp-plot { width: min(100%, 408px); }
+#comparison .cmp-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--mono, monospace);
+}
+#comparison .cmp-name { font: 500 16px var(--body, sans-serif); }
+@media (prefers-reduced-motion: no-preference) {
+  #comparison .cmp-plot svg { animation: cmp-rise .25s ease-out; }
+}
+@keyframes cmp-rise {
+  from { opacity: .7; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@container comparison (max-width: 1010px) {
+  #comparison .cmp-split { grid-template-columns: minmax(0, 1fr); }
+  #comparison .cmp-chart {
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: min(54%, 364px) min(40%, 320px);
+    column-gap: 5cqi;
+    justify-content: center;
+    padding-block: 12px;
+    border-left: 0;
+    border-bottom: 1px solid var(--cmp-line);
+    background: radial-gradient(ellipse at 30% 80%, #15356255, transparent 72%), #0d1a305e;
+  }
+  #comparison .cmp-plot { grid-area: 1 / 1; }
+  #comparison .cmp-summary { grid-area: 1 / 2; }
+  #comparison .cmp-outcome strong { font-size: clamp(35px, 5.8cqi, 53px); }
+  #comparison #result-table :is(th,td) { padding-inline: max(8px, 1cqi); }
+}
+@container comparison (max-width: 680px) {
+  #comparison .cmp-tabs button { padding: 10px 3px; font-size: 13px; }
+  #comparison #task-question { margin: 14px 0 12px; font-size: 17px; }
+  #comparison #subtabs button { padding: 8px; font-size: 13px; }
+  #comparison #cmp-cut { font-size: 12px; }
+  #comparison #result-table :is(th,td):last-child { padding-right: 13px; }
+  #comparison #result-table tr:not(.cmp-group) th:first-child {
+    position: sticky;
+    left: 0;
+    padding-left: 13px;
+    background-color: #091222;
+    border-right: 1px solid var(--cmp-line);
+  }
+  #comparison #result-table .cmp-selected th:first-child { background-color: #102544; }
+  #comparison #result-table .ours th:first-child { background-color: #211f1d; }
+  #comparison #result-table .cmp-group th { padding-left: 13px; }
+}
+@container comparison (max-width: 580px) {
+  #comparison .cmp-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #comparison #subtabs:not([hidden]) { display: grid; grid-template-columns: repeat(2, 1fr); }
+  #comparison #cmp-cut { grid-column: 1 / -1; margin: 3px auto 0; }
+}
+@container comparison (max-width: 530px) {
+  #comparison .cmp-chart { display: flex; gap: 8px; padding: 13px 10px 10px; }
+  #comparison .cmp-summary { gap: 11px; }
+  #comparison .cmp-outcome strong { font-size: clamp(32px, 10cqi, 40px); }
+  #comparison .cmp-plot { width: min(100%, 320px); }
+}
+@media (pointer: coarse) {
+  #comparison .cmp-row button { min-height: 43px; }
+  #comparison .cmp-metrics button { min-height: 38px; }
+}

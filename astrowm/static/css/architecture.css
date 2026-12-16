@@ -1,0 +1,303 @@
+/* Local styles for the update–predict diagram. */
+#architecture {
+  --arch-blue: #78bbff;
+  --arch-purple: #bf9aff;
+  --arch-orange: #ffa75f;
+  --arch-yellow: #ffda58;
+  --arch-lap: 10s;
+  --arch-faint: rgba(157, 198, 251, .16);
+  --arch-muted: #adbed7;
+  --arch-mono: var(--mono, monospace);
+  color: #eff5ff;
+  border: 1px solid rgba(157, 198, 251, .23);
+  border-radius: var(--radius, 16px);
+  background:
+    radial-gradient(ellipse 36% 44% at 50% 67%, #39276748, transparent),
+    radial-gradient(ellipse 46% 42% at 93% 15%, #214e8830, transparent),
+    linear-gradient(150deg, #0c182cde, #050912e8 75%);
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  line-height: 1.4;
+}
+#architecture * { box-sizing: border-box; }
+#architecture button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#architecture :focus-visible { outline: 2px solid var(--arch-blue); outline-offset: 3px; }
+#architecture svg { display: block; }
+#architecture .arch-defs { position: absolute; pointer-events: none; }
+#architecture .arch-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 50px 3.5% 0;
+  padding-top: 34px;
+  text-align: center;
+}
+#architecture .arch-return {
+  position: absolute;
+  inset: -31px 0 auto;
+  color: var(--arch-muted);
+  font: 12px/1.4 var(--arch-mono);
+}
+#architecture .arch-circuit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Use plain lengths here. WebKit switches discretely between calc() offsets. */
+#architecture .arch-stream use {
+  animation: arch-stream var(--arch-lap) linear infinite;
+}
+#architecture .arch-paused .arch-stream use { animation-play-state: paused; }
+@keyframes arch-stream {
+  from { stroke-dashoffset: 0px; }
+  to { stroke-dashoffset: -100px; }
+}
+#architecture .arch-flow button {
+  --arch-size: clamp(50px, 6.3cqw, 73px);
+  display: grid;
+  position: relative;
+  justify-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  color: #c6d4e8;
+  font-weight: 500;
+  font-size: clamp(14px, 1.5cqw, 18px);
+  letter-spacing: -.015em;
+  transition: color .18s;
+}
+#architecture .arch-flow button svg {
+  color: var(--arch-blue);
+  width: var(--arch-size);
+  height: var(--arch-size);
+  transition: transform .24s ease, filter .24s;
+}
+#architecture .arch-flow [data-stage="memory"] svg, #architecture .arch-flow [data-stage="state"] svg {
+  color: var(--arch-purple);
+}
+#architecture .arch-flow button[aria-pressed="true"] { color: #fff; }
+#architecture .arch-flow button[aria-pressed="true"] svg {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 11px #8b9fff68);
+}
+#architecture .arch-flow button > span { position: relative; }
+#architecture .arch-flow .arch-short { display: none; }
+#architecture .arch-flow button > span::after {
+  content: '';
+  position: absolute;
+  inset: auto 12% -8px;
+  height: 2px;
+  background: var(--arch-blue);
+  box-shadow: 0 0 12px #469aff9e;
+  transform: scaleX(0);
+  transition: transform .22s ease;
+}
+#architecture .arch-flow button[aria-pressed="true"] > span::after { transform: scaleX(1); }
+#architecture .arch-flow button:hover { color: #fff; }
+#architecture .arch-flow button:hover svg { transform: scale(1.08); }
+#architecture .arch-explain {
+  display: grid;
+  align-items: center;
+  min-height: 3.1em;
+  max-width: min(94%, 82ch);
+  margin: 16px auto 12px;
+  color: #c4d0e3;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(14px, 1.4cqw, 16px);
+  line-height: 1.55;
+}
+#architecture .arch-demo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  padding: clamp(20px, 2.5cqw, 32px) 3% 22px;
+  text-align: center;
+}
+#architecture .arch-demo, #architecture .arch-detail {
+  width: 100%;
+  border-top: 1px solid var(--arch-faint);
+  border-radius: 0 0 var(--radius, 16px) var(--radius, 16px);
+  background: radial-gradient(#91baff1f .7px, transparent .9px) center / 20px 20px;
+}
+#architecture .arch-demo > div { min-width: 0; }
+#architecture .arch-heading {
+  font-size: clamp(15px, 1.66cqw, 20px);
+  font-weight: 550;
+  letter-spacing: -.018em;
+}
+#architecture .arch-art {
+  height: clamp(176px, 21cqw, 246px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#architecture .arch-signal-input {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 32px 1fr;
+  width: 94%;
+  max-width: 322px;
+}
+#architecture .arch-graph { width: 100%; cursor: ns-resize; touch-action: none; }
+#architecture .arch-scale {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--arch-muted);
+  font-size: clamp(11px, 1.15cqw, 13px);
+  line-height: 1.1;
+  user-select: none;
+}
+#architecture #arch-surprise {
+  --arch-fill: 0%;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  appearance: none;
+  width: 32px;
+  height: clamp(105px, 13cqw, 156px);
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(to top, var(--arch-blue) var(--arch-fill), #38516e var(--arch-fill)) center / 4px 100% no-repeat;
+  border: none;
+  cursor: ns-resize;
+  touch-action: none;
+}
+#architecture #arch-surprise::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--arch-blue);
+  box-shadow: 0 0 0 6px #78bbff26, 0 0 18px #78bbff63;
+}
+#architecture #arch-surprise::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--arch-blue);
+  box-shadow: 0 0 0 6px #78bbff26;
+}
+#architecture .arch-memory {
+  width: min(90%, 370px);
+  justify-self: center;
+}
+#architecture .arch-matrix { width: 100%; overflow: visible; filter: drop-shadow(0 5px 10px #7041bd40); }
+#architecture .arch-cell { color: var(--tile); transition: color .18s ease-out var(--arch-delay, 0ms); }
+#architecture .arch-memory [data-weight="dim"] { --tile: #6036a6; }
+#architecture .arch-memory [data-weight="old"] { --tile: #b992ff; }
+#architecture .arch-memory [data-weight="new"] { --tile: var(--arch-yellow); }
+#architecture .arch-clock {
+  height: 92%;
+  max-width: 100%;
+  font-family: var(--arch-mono);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border-radius: 50%;
+}
+#architecture .arch-clock:active { cursor: grabbing; }
+#architecture .arch-clock:focus-visible { outline: none; }
+#architecture .arch-clock:focus-visible .arch-knob { stroke: white; stroke-width: 3.5; fill: #439aff; }
+#architecture .arch-clock:focus-visible .arch-hand { filter: drop-shadow(0 0 6px #80caff); }
+#architecture .arch-hand { filter: drop-shadow(0 0 5px #58aaff75); }
+#architecture .arch-key {
+  display: flex;
+  gap: 1.75em;
+  align-items: flex-start;
+  justify-content: center;
+  color: #ced7e8;
+  font-size: clamp(11px, 1.27cqw, 14px);
+  font-variant-numeric: tabular-nums;
+}
+#architecture .arch-key > span { display: inline-flex; align-items: center; gap: .48em; }
+#architecture .arch-readings > span { display: grid; justify-items: center; gap: .3em; }
+#architecture .arch-readings b { color: white; font: 550 1.16em/1.2 var(--arch-mono); }
+#architecture .arch-observed::before, #architecture .arch-expected::before {
+  content: '';
+  width: 1.42em;
+  border-top: 2px solid #fff;
+}
+#architecture .arch-expected::before { border-top-color: var(--arch-blue); }
+#architecture #arch-weights {
+  justify-content: space-between;
+  gap: 4px;
+}
+#architecture #arch-weights span span {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+  white-space: nowrap;
+  color: #ced7e8;
+}
+#architecture #arch-weights svg { width: 1.45em; color: var(--tile); }
+#architecture #arch-weights [data-weight="dim"] b { color: #ac86fa; }
+#architecture #arch-weights [data-weight="old"] b { color: #d5bcff; }
+#architecture #arch-weights [data-weight="new"] b { color: #ffe18a; }
+#architecture .arch-decay .arch-readings { gap: clamp(14px, 5cqw, 58px); }
+#architecture .arch-decay .arch-loss { color: var(--arch-blue); }
+#architecture .arch-reset {
+  position: absolute;
+  top: 5px;
+  right: 3%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 5px;
+  color: var(--arch-blue);
+  font-size: clamp(12px, 1.26cqw, 14px);
+  font-weight: 500;
+  border-radius: 8px;
+}
+#architecture .arch-reset:hover { color: white; }
+@container (max-width: 740px) {
+  #architecture .arch-flow { margin-inline: 1.5%; }
+  #architecture .arch-flow button { font-size: 12px; --arch-size: clamp(38px, 9cqw, 50px); }
+  #architecture .arch-explain { min-height: 4.65em; padding-inline: 8px; }
+  #architecture .arch-demo { grid-template-columns: 1fr 1fr; gap: 23px 6px; }
+  #architecture .arch-memory { grid-column: 1 / -1; grid-row: 1; width: min(100%, 338px); }
+  #architecture .arch-art { height: clamp(140px, 38cqw, 198px); }
+  #architecture .arch-memory .arch-art { height: auto; margin-block: 16px; }
+  #architecture .arch-key { font-size: clamp(11px, 3.65cqw, 13px); }
+
+  #architecture .arch-signal-input { width: 100%; grid-template-columns: 28px 1fr; }
+  #architecture #arch-surprise { width: 28px; height: clamp(68px, 23cqw, 145px); }
+  #architecture .arch-clock { height: 100%; }
+  #architecture .arch-signal .arch-key { gap: 1em; }
+}
+@container (max-width: 470px) {
+  #architecture .arch-flow { margin-inline: 0; }
+  #architecture .arch-flow button { font-size: clamp(10px, 3.05cqw, 12px); --arch-size: 10cqw; }
+  #architecture .arch-return { font-size: 11px; }
+  #architecture .arch-reset { gap: 4px; right: 2%; }
+  #architecture .arch-flow button span { white-space: nowrap; }
+  #architecture .arch-flow .arch-short { display: inline; }
+  #architecture .arch-flow .arch-full { display: none; }
+  #architecture .arch-explain { font-size: 13px; min-height: 4.65em; padding-inline: 0; margin-block: 13px 3px; }
+  #architecture .arch-heading { font-size: 14px; }
+  #architecture .arch-signal .arch-key { flex-direction: column; gap: .3em; width: max-content; margin: 0 auto; }
+  #architecture .arch-clock text { font-size: 16px; }
+}
+@container (max-width: 270px) {
+  #architecture #arch-weights span span { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #architecture .arch-stream { display: none; }
+  #architecture .arch-flow button svg, #architecture .arch-flow button span::after,
+  #architecture .arch-flow button, #architecture .arch-cell { transition: none; }
+}

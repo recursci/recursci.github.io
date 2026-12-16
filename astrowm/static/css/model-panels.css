@@ -1,0 +1,277 @@
+/* Interactive details share the architecture's color and spacing tokens. */
+#architecture .arch-detail .mp-stage {
+  min-height: clamp(308px, 32cqw, 366px);
+  padding: 24px 5%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(238px, 1fr);
+  gap: 5%;
+  align-items: center;
+  font-size: clamp(14px, 1.42cqw, 16px);
+  font-variant-numeric: tabular-nums;
+}
+#architecture .arch-detail .mp-main,
+#architecture .arch-detail .mp-side {
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+  align-content: center;
+}
+#architecture .arch-detail .mp-main {
+  text-align: center;
+  justify-items: center;
+}
+#architecture .arch-detail .mp-side {
+  text-align: left;
+  min-height: 225px;
+  border-left: 1px solid var(--arch-faint);
+  padding: 6px 0 6px 12%;
+}
+#architecture .arch-detail .mp-heading {
+  font-size: clamp(19px, 2cqw, 24px);
+  font-weight: 560;
+  letter-spacing: -.03em;
+}
+#architecture .arch-detail .mp-heading small {
+  display: block;
+  font: 12px/1.7 var(--arch-mono);
+  letter-spacing: .055em;
+  color: var(--arch-muted);
+}
+#architecture .arch-detail .mp-values { display: grid; gap: 8px; }
+#architecture .arch-detail .mp-values > div,
+#architecture .arch-detail .mp-slider > span,
+#architecture .arch-detail .mp-loss {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--arch-muted);
+  font-size: .95em;
+}
+#architecture .arch-detail .mp-values b,
+#architecture .arch-detail .mp-slider output {
+  color: #f5f7ff;
+  text-align: right;
+  font-weight: 500;
+}
+#architecture .arch-detail .mp-values > div:first-child b,
+#architecture .arch-detail .mp-slider output { color: #9dceff; }
+#architecture .arch-detail .mp-stage button {
+  padding: .55em .93em;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid #94bdf544;
+  color: #c8d7e9;
+  background: #13244361;
+  font-size: .93em;
+  font-weight: 500;
+  transition: color .2s, background .2s, border-color .2s;
+}
+#architecture .arch-detail .mp-stage button:hover {
+  color: #fff;
+  border-color: #80beffe0;
+  background: #338fff40;
+}
+#architecture .arch-detail .mp-stage button[aria-pressed="true"],
+#architecture .arch-detail .mp-stage .mp-reveal,
+#architecture .arch-detail .mp-stage .mp-step {
+  color: #d7ecff;
+  border-color: #77baff85;
+  background: #3e92f42b;
+}
+#architecture .arch-detail .mp-main svg { width: 100%; max-width: 528px; }
+#architecture .arch-detail .mp-observation { align-items: stretch; }
+#architecture .arch-detail .mp-observation > div {
+  grid-template-rows: 1fr auto;
+  padding-bottom: 0;
+}
+#architecture .arch-detail .mp-sample {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: inherit;
+  gap: inherit;
+}
+#architecture .arch-detail .mp-modality {
+  text-align: center;
+  color: #e4efff;
+  font: 550 clamp(16px, 1.66cqw, 20px)/1.25 var(--display);
+  letter-spacing: -.018em;
+}
+#architecture .arch-detail .mp-stamps {
+  container: stamps / inline-size;
+  width: 100%;
+  max-width: 550px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3%;
+  color: #d0dfef;
+  font-size: .94em;
+  text-wrap: balance;
+}
+#architecture .arch-detail .mp-stamp {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 10px;
+  border: 1px solid #a4c9f740;
+  border-radius: 8px;
+  background: #0c1828;
+}
+#architecture .arch-detail .mp-stamp canvas {
+  width: 100%;
+  display: block;
+}
+#architecture .arch-detail .mp-stamp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#99d5ff 0 0) 33% 50% / 10% 1px,
+    linear-gradient(#99d5ff 0 0) 67% 50% / 10% 1px,
+    linear-gradient(#99d5ff 0 0) 50% 33% / 1px 10%,
+    linear-gradient(#99d5ff 0 0) 50% 67% / 1px 10%;
+  background-repeat: no-repeat;
+}
+#architecture .arch-detail .mp-dates,
+#architecture .arch-detail .mp-tabs,
+#architecture .arch-detail .mp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+}
+#architecture .arch-detail .mp-dates { width: 100%; max-width: 550px; }
+#architecture .arch-detail .mp-dates button { flex: 1; padding: 6px 2px; white-space: nowrap; }
+#architecture .arch-detail .mp-spark { width: 100%; max-height: 72px; }
+#architecture .arch-detail .mp-state svg { max-height: 268px; }
+#architecture .arch-detail .mp-dynamics .mp-main {
+  /* The horizontal axis runs from x=44 to x=360 in the 460-unit viewBox. */
+  grid-template-columns: 44fr minmax(0, 316fr) 100fr;
+  gap: 14px 0;
+  width: min(100%, 498px);
+  justify-self: center;
+}
+#architecture .arch-detail .mp-consistency {
+  grid-column: 2;
+  font: 550 clamp(18px, 1.9cqw, 23px)/1.2 var(--display);
+  color: #f1f6ff;
+  letter-spacing: -.025em;
+}
+#architecture .arch-detail .mp-dynamics .mp-tabs {
+  grid-column: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#architecture .arch-detail .mp-dynamics .mp-tabs button {
+  padding-inline: .35em;
+  text-wrap: balance;
+}
+#architecture .arch-detail .mp-paths { grid-column: 1 / -1; }
+#architecture .arch-detail .mp-comet { filter: drop-shadow(0 0 6px currentColor); }
+#architecture .arch-detail .mp-play { min-width: 5em; }
+#architecture .arch-detail .mp-step { flex: 1; }
+#architecture .arch-detail .mp-step span { margin-left: .5em; }
+#architecture .arch-detail .mp-loss {
+  font-size: 1em;
+  border-bottom: 1px solid var(--arch-faint);
+  padding-bottom: 12px;
+}
+#architecture .arch-detail .mp-loss b {
+  color: var(--arch-orange);
+  letter-spacing: -.035em;
+  font: 500 clamp(22px, 2.5cqw, 29px)/1.2 var(--arch-mono);
+}
+#architecture .arch-detail .mp-slider { display: grid; }
+#architecture .arch-detail .mp-slider[hidden] { display: none; }
+#architecture .arch-detail .mp-slider input {
+  appearance: none;
+  width: 100%;
+  height: 30px;
+  padding: 0;
+  margin: 3px 0 -6px;
+  cursor: pointer;
+  border: none;
+  background: linear-gradient(to right, var(--arch-blue) var(--mp-fill), #334765 var(--mp-fill)) center / 100% 3px no-repeat;
+}
+#architecture .arch-detail .mp-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid var(--arch-blue);
+  background: #fff;
+  box-shadow: 0 0 0 5px #78bbff20, 0 0 16px #78bbff4d;
+}
+#architecture .arch-detail .mp-slider input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 3px solid var(--arch-blue);
+  background: #fff;
+  box-shadow: 0 0 0 5px #78bbff20;
+}
+#architecture .arch-detail .mp-legend {
+  display: flex;
+  gap: 1.3em;
+  width: 100%;
+  max-width: 512px;
+  color: #c4d7f0;
+  align-items: center;
+  font-size: .91em;
+}
+#architecture .arch-detail .mp-legend span:first-child { margin-right: auto; }
+#architecture .arch-detail .mp-legend span:not(:first-child)::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: .46em;
+  width: 1.5em;
+  height: 2px;
+  background: var(--arch-blue);
+}
+#architecture .arch-detail .mp-legend span:last-child::before {
+  width: .54em;
+  height: .54em;
+  border-radius: 100%;
+  background: #fff;
+}
+@container stamps (max-width: 420px) {
+  #architecture .arch-detail .mp-stamps > div > span { display: block; }
+}
+@container (max-width: 740px) {
+  #architecture .arch-detail .mp-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 21px;
+    padding: 20px 4%;
+  }
+  #architecture .arch-detail .mp-side {
+    width: min(100%, 460px);
+    min-height: 0;
+    margin-inline: auto;
+    border-left: none;
+    border-top: 1px solid var(--arch-faint);
+    padding: 16px 0 0;
+    gap: 14px;
+  }
+  #architecture .arch-detail .mp-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  #architecture .arch-detail .mp-main { gap: 14px; }
+}
+@container (max-width: 425px) {
+  #architecture .arch-detail .mp-stamps { font-size: 12px; }
+
+  #architecture .arch-detail .mp-dates { gap: 4px; font-size: 12px; }
+  #architecture .arch-detail .mp-dynamics .mp-tabs { gap: 5px; }
+  #architecture .arch-detail .mp-dynamics .mp-tabs button { padding: 6px 3px; font-size: 12px; }
+  #architecture .arch-detail .mp-consistency { font-size: clamp(16px, 5.4cqw, 18px); }
+  #architecture .arch-detail .mp-legend { gap: .82em; font-size: 11px; }
+  #architecture .arch-detail .mp-main svg text { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #architecture .arch-detail .mp-stage button { transition: none; }
+}
