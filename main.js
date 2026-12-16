@@ -22,8 +22,11 @@
   const nav = $('.nav');
   const menu = $('.nav__toggle');
   const motion = $('#motion');
+  const linkRow = $('.nav__links');
   const links = all('.nav__links a');
   const sections = links.map(link => $(link.hash));
+  const clamp = value => Math.min(1, Math.max(0, value));
+  const smooth = u => u * u * (3 - 2 * u);
 
   // Navigation remains usable with JavaScript disabled. Escape also closes it.
   menu.hidden = false;
@@ -47,24 +50,43 @@
   compact.addEventListener('change', () => setMenu(false));
 
   function updateNav() {
-    nav.classList.toggle('scrolled', scrollY > 12);
-    const edge = innerHeight * .34;
-    let current = sections.filter(section => section.getBoundingClientRect().top <= edge).pop();
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
-      current = sections[sections.length - 1];
+    // Hand off the accent and underline as adjacent sections share the
+    // viewport. A short final section must still reach full emphasis.
+    const bottom = document.documentElement.scrollHeight - innerHeight;
+    let current = -1;
+    const progress = sections.map((section, i) => {
+      const top = section.getBoundingClientRect().top + scrollY;
+      const end = Math.min(bottom, top - innerHeight * .08);
+      const start = Math.min(end - innerHeight * .18, top - innerHeight * .60);
+      const t = clamp((scrollY - start) / (end - start));
+      if (t >= .5) current = i;
+      return reduced.matches ? Math.round(t) : smooth(t);
+    });
+    const weights = progress.map((p, i) => p - (progress[i + 1] || 0));
+    if (!compact.matches) {
+      let x = 0, width = 0;
+      links.forEach((link, i) => {
+        x += weights[i] * link.offsetLeft;
+        width += weights[i] * link.offsetWidth;
+      });
+      linkRow.style.setProperty('--marker-x', x.toFixed(2) + 'px');
+      linkRow.style.setProperty('--marker-scale', (width / 100).toFixed(4));
     }
     links.forEach((link, i) => {
-      if (sections[i] === current) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+      link.style.setProperty('--presence', weights[i].toFixed(3));
+      if (i === current) {
+        if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
+      } else link.removeAttribute('aria-current');
     });
   }
+  reduced.addEventListener('change', updateNav);
   window.addEventListener('hashchange', updateNav);
   window.addEventListener('scroll', updateNav, { passive: true });
   updateNav();
 
-  // Start the reveal upon entry instead of hiding offscreen content on load.
-  // An anchor jump, the browser's Find command and screen readers still work.
-  if ('IntersectionObserver' in window) {
+  // Older browsers get a single entrance instead of a scroll-linked reveal.
+  if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry 0% cover 24%)') &&
+      'IntersectionObserver' in window) {
     const reveal = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -559,8 +581,6 @@
   const LINK_RISE = .7, SKY_FADE = 1.65;
   const nextPattern = $('#constellation');
   const patternName = $('#pattern-name');
-  const clamp = value => Math.min(1, Math.max(0, value));
-  const smooth = u => u * u * (3 - 2 * u);
   const between = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
   const sky = $('#starfield');
   const tilt = -.40;
@@ -1161,6 +1181,17 @@
     c.fillRect(0,0,field.w,field.h);
   }
 
+  // Both galaxies use the same slow drift, with a separate phase for each grain.
+  function spiralDust(random, arms) {
+    const span = () => random() + random() + random() - 1.5;
+    return Array.from({ length: compact.matches ? 590 : 1560 }, (_, i) => ({
+      arm: i%arms, phase: random(), rate: .004 + random()*.006,
+      scatter: span() * (i%5 ? .23 : .65), z: span()*.035,
+      light: .18 + random()*.54, size: .46+random()**3*1.1,
+      tint: starColors[Math.floor(random() * 6)], key: i%41 === 0
+    }));
+  }
+
   function makeSky() {
     field = fit(sky);
     const { w, h } = field;
@@ -1182,15 +1213,7 @@
       };
     });
 
-    // Small moving glints carry the previous design's outward cue along
-    // the ridges. These are visual tracers, separate from orbiting stars.
-    const span = () => random() + random() + random() - 1.5;
-    dust = Array.from({ length: compact.matches ? 590 : 1560 }, (_, i) => ({
-      arm: i%2, phase: random(), rate: .004 + random()*.006,
-      scatter: span() * (i%5 ? .23 : .65), z: span()*.035,
-      light: .18 + random()*.54, size: .46+random()**3*1.1,
-      tint: starColors[Math.floor(random() * 6)], key: i%41 === 0
-    }));
+    dust = spiralDust(random, 2);
     // The quieter second population leaves the inner disk in two wide fans.
     // Keep the long, left-facing fan visible even behind the wordmark.
     const countWide = compact.matches ? 114 : 326;
@@ -2464,8 +2487,8 @@
   // Sample each curve once, then interpolate positions at the display cadence.
   function createGalleryDust() {
     const STEPS = 320;
-    const views = all('.gallery-particles').map((canvas, i) => ({
-      canvas, poster: canvas.previousElementSibling, warm: i === 1,
+    const views = all('.gallery-particles').map(canvas => ({
+      canvas, poster: canvas.previousElementSibling, warm: canvas.dataset.palette === 'warm',
       visible: false, time: 0, delay: 0, dirty: true, tier: 1, slow: 0
     }));
     const { sin, cos, exp, floor } = Math;
@@ -2722,6 +2745,61 @@
   }
   const galleryDust = createGalleryDust();
 
+  function createAstroSky() {
+    const sky = $('.astro-sky'), canvas = $('.astro-disk');
+    // The v9 photograph supplies the entire galaxy. Its transparent overlay
+    // carries only the slow dust, in the same tilted plane as the photograph.
+    const ctx = canvas.getContext('2d');
+    let grains, side, unit, age = 0, delay = 0, visible = false, dirty = true;
+    function paint() {
+      if (!ctx) return;
+      if (dirty) {
+        const size = Math.max(1,canvas.clientWidth);
+        side = Math.min(1280, Math.round(size * Math.min(devicePixelRatio || 1, 2)));
+        if (canvas.width !== side || canvas.height !== side) canvas.width = canvas.height = side;
+        unit = (compact.matches ? .78 : 1) * side/size;
+        grains = spiralDust(generator(90673), 2);
+        dirty = false;
+      }
+      ctx.clearRect(0,0,side,side);
+      const travel = age * SKY_SPEED;
+      for (const g of grains) {
+        const phase = (g.phase + travel*g.rate) % 1;
+        const r = .055 + 1.11*phase;
+        const a = armAngle(r,g.arm) + g.scatter;
+        const distance = .41*side*armRadius(r,a);
+        const x = side*.5 + distance*Math.cos(a), y = side*.5 + distance*Math.sin(a);
+        const fade = smooth(clamp(phase*6))*smooth(clamp((1-phase)*3.3));
+        const tint = r < .18 ? '#ffe1af' : g.tint;
+        ctx.globalAlpha = .55 * fade * g.light;
+        if (g.key) glint(ctx,x,y,unit*(1.15+.62*g.size),tint);
+        else point(ctx,x,y,unit*g.size*.72,tint);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function refresh(reset = false) {
+      dirty = true;
+      if (reset) age = delay = 0;
+      if (visible) paint();
+    }
+    function tick(dt) {
+      if (!visible) return;
+      age += dt; delay += dt;
+      if (delay < 1/30-.001) return;
+      delay = Math.max(0, delay - Math.floor((delay+.001)*30)/30);
+      paint();
+    }
+    function visibility(value) {
+      if (visible === value) return;
+      visible = value;
+      sky.classList.toggle('in-view',visible);
+      if (visible) refresh();
+    }
+    if (window.ResizeObserver) new ResizeObserver(() => refresh()).observe(sky);
+    return { tick, refresh, visibility, visible: () => visible };
+  }
+  const astroSky = createAstroSky();
+
   // A shared clock drives all four illustrations. Offscreen cards cost no
   // frames. Reduced motion still gets a complete still of every illustration.
   let paused = false, skyVisible = true, skyTime = 0;
@@ -2752,13 +2830,14 @@
       if (Math.floor(card.time * rate) !== previousTick) drawCard(card);
     }
     galleryDust.tick(dt);
-    if (skyVisible || cards.some(active) || galleryDust.visible()) request = requestAnimationFrame(frame);
+    astroSky.tick(dt);
+    if (skyVisible || cards.some(active) || galleryDust.visible() || astroSky.visible()) request = requestAnimationFrame(frame);
   }
   function schedule() {
     if (request) cancelAnimationFrame(request);
     request = 0;
     previous = 0;
-    if (moving() && (skyVisible || cards.some(active) || galleryDust.visible())) request = requestAnimationFrame(frame);
+    if (moving() && (skyVisible || cards.some(active) || galleryDust.visible() || astroSky.visible())) request = requestAnimationFrame(frame);
   }
   function syncMotion() {
     $('.sky-controls').hidden = false;
@@ -2773,6 +2852,7 @@
       current.fade = 0;
       if (reduced.matches) {
         galleryDust.refresh(true);
+        astroSky.refresh(true);
         cards.forEach(card => {
           card.time = 0;
           card.ready = false;
@@ -2791,14 +2871,33 @@
   });
   reduced.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', schedule);
+
+  // Both slides occupy the same rectangle. Keep both skies live only for the
+  // dissolve, then stop the hidden renderer when visibility changes.
+  const galleryPin = $('.gallery-pin');
+  const galleryArt = all('.astro-sky, .gallery-particles');
+  let galleryInView = false;
+  function syncGalleryArt() {
+    for (const art of galleryArt) {
+      const visible = galleryInView && getComputedStyle(art.closest('.gallery-slide')).visibility === 'visible';
+      if (art.classList.contains('astro-sky')) astroSky.visibility(visible);
+      else galleryDust.visibility(art,visible);
+    }
+    schedule();
+  }
+  galleryPin.addEventListener('transitionend', e => {
+    if (e.propertyName === 'visibility' && e.target.classList.contains('gallery-slide')) syncGalleryArt();
+  });
+  reduced.addEventListener('change', syncGalleryArt);
   if ('IntersectionObserver' in window) {
     const visibility = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.target === hero) {
           skyVisible = entry.isIntersecting;
           if (!skyVisible) leaveSky();
-        } else if (entry.target.classList.contains('gallery-particles')) {
-          galleryDust.visibility(entry.target, entry.isIntersecting && entry.intersectionRatio >= .001);
+        } else if (entry.target === galleryPin) {
+          galleryInView = entry.isIntersecting && entry.intersectionRatio >= .001;
+          syncGalleryArt();
         } else {
           const card = cards.find(item => item.canvas === entry.target);
           card.visible = entry.isIntersecting;
@@ -2809,19 +2908,20 @@
       schedule();
     }, { threshold: [0, .001] });
     visibility.observe(hero);
-    all('.gallery-particles').forEach(canvas => visibility.observe(canvas));
+    visibility.observe(galleryPin);
     cards.forEach(card => visibility.observe(card.canvas));
   } else {
     cards.forEach(card => { card.visible = true; });
-    galleryDust.checkVisibility = () => {
-      all('.gallery-particles').forEach(canvas => {
-        const r = canvas.parentElement.getBoundingClientRect();
-        galleryDust.visibility(canvas, r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth);
-      });
+    const checkGallery = () => {
+      const box = galleryPin.getBoundingClientRect();
+      const visible = box.bottom > 0 && box.top < innerHeight;
+      if (visible === galleryInView) return;
+      galleryInView = visible;
+      syncGalleryArt();
     };
-    window.addEventListener('scroll', galleryDust.checkVisibility, { passive: true });
-    window.addEventListener('resize', galleryDust.checkVisibility);
-    galleryDust.checkVisibility();
+    window.addEventListener('scroll', checkGallery, { passive: true });
+    window.addEventListener('resize', checkGallery);
+    checkGallery();
   }
 
   // Align visible ink, including the dot at the end of the sentence. The
@@ -2871,6 +2971,7 @@
       if (card.visible) drawCard(card);
     });
     galleryDust.refresh();
+    astroSky.refresh();
     updateNav();
   }
   resize();
@@ -2878,6 +2979,7 @@
   // Font metrics can change after the initial layout. Keep figures off the headline.
   document.fonts?.ready.then(() => {
     alignWordmark();
+    updateNav();
     releaseChart();
     layoutSky(field.w, field.h);
     Object.assign(current, place(current.chart, current.x, current.y, false));
@@ -2986,7 +3088,7 @@
   // There is no global wheel listener or scroll lock at either end.
   function installGallery() {
     const gallery = $('#projects');
-    const pin = $('.gallery-pin');
+    const pin = galleryPin;
     const track = $('.gallery-track');
     const count = $('.gallery-count');
     const slides = all('.gallery-slide');
@@ -2996,25 +3098,29 @@
     const hold = .1;
     let current = -1, position = -1, frame = 0, drag = null, settle = null;
 
-    function draw(p) {
+    function draw(p, destination) {
       if (reduced.matches) p = Math.round(p);
-      if (position === p) return;
+      if (position === p && destination == null) return;
       if ((p === 0) !== (position === 0) || position < 0) prev.setAttribute('aria-disabled', String(p === 0));
       if ((p === 1) !== (position === 1) || position < 0) next.setAttribute('aria-disabled', String(p === 1));
       position = p;
-      track.style.transform = 'translate3d(' + (-100 * p) + '%,0,0)';
-      galleryDust.checkVisibility?.();
       steps[0].style.setProperty('--fill', 1 - p);
       steps[1].style.setProperty('--fill', p);
-      const index = Math.round(p);
+      // Finish each fade even if scrolling stops partway through a gesture.
+      // A small dead band prevents flicker when the trackpad changes direction.
+      const index = destination ?? (current >= 0 && Math.abs(p-.5) < .035 ? current : Math.round(p));
       if (index === current) return;
+      gallery.classList.toggle('can-dissolve', current >= 0 && galleryInView && !jumping);
       current = index;
       count.firstElementChild.textContent = '0' + (index + 1);
       slides.forEach((slide, i) => {
+        if (i !== index && slide.contains(document.activeElement)) steps[index].focus({ preventScroll: true });
+        slide.inert = i !== index;
         slide.setAttribute('aria-hidden', String(i !== index));
         if (index === i) steps[i].setAttribute('aria-current', 'step');
         else steps[i].removeAttribute('aria-current');
       });
+      syncGalleryArt();
     }
 
     function offset() {
@@ -3030,8 +3136,8 @@
       // A fresh scroll or a preference change takes priority immediately.
       if (settle && !reduced.matches && Math.abs(scrollY - settle.top) < 2) {
         if (settle.start == null) settle.start = time;
-        const t = clamp((time - settle.start) / 420);
-        draw(settle.to + (settle.from - settle.to) * (1 - t) ** 3);
+        const t = clamp((time - settle.start) / 620);
+        draw(settle.from + (settle.to - settle.from) * smooth(t), settle.to);
         if (t < 1) return schedule();
       }
       settle = null;
@@ -3042,8 +3148,12 @@
       if (!frame) frame = requestAnimationFrame(render);
     }
     function go(index) {
-      const top = scrollY + offset() + index * travel();
-      window.scrollTo({ top, behavior: reduced.matches ? 'instant' : 'smooth' });
+      const start = offset(), length = travel();
+      const top = scrollY + start + index * length;
+      const pinned = start <= 1 && start >= -length - 1;
+      if (pinned && !reduced.matches) settle = { from: position, to: index, top };
+      window.scrollTo({ top, behavior: pinned || reduced.matches ? 'instant' : 'smooth' });
+      schedule();
     }
 
     steps.forEach((button, i) => button.addEventListener('click', () => go(i)));
@@ -3071,7 +3181,7 @@
 
     // A horizontal gesture is optional. Vertical pans and pinch zoom stay native.
     track.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (!e.isPrimary || e.button !== 0 || e.target.closest('a, button')) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: position, active: false };
       track.setPointerCapture(e.pointerId);
     });
@@ -3113,8 +3223,40 @@
     window.addEventListener('pageshow', schedule);
     reduced.addEventListener('change', schedule);
     render();
+    return () => {
+      settle = null;
+      if (frame) cancelAnimationFrame(frame);
+      render();
+    };
   }
-  installGallery();
+  let jumping = null;
+  const syncGallery = installGallery();
+
+  // A direct navigation click should not play every section along the way.
+  // Leave scrolling, history traversal, modified clicks and the skip link native.
+  if (document.startViewTransition) {
+    for (const link of [...links, $('.brand'), $('.signature')]) {
+      link.addEventListener('click', e => {
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
+            reduced.matches || paused) return;
+        e.preventDefault();
+        setMenu(false);
+        document.documentElement.classList.add('jumping');
+        const transition = document.startViewTransition(() => {
+          if (location.hash !== link.hash) location.hash = link.hash;
+          $(link.hash).scrollIntoView({ behavior: 'instant' });
+          syncGallery();
+          updateNav();
+        });
+        jumping = transition;
+        transition.finished.finally(() => {
+          if (jumping !== transition) return;
+          jumping = null;
+          document.documentElement.classList.remove('jumping');
+        });
+      });
+    }
+  }
 
 })();
 

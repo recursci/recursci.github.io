@@ -34,7 +34,9 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 canvas { display: block; min-width: 0; }
 svg { flex-shrink: 0; }
 :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 5px; }
-main:focus { outline: none; }
+main:focus-visible { outline-offset: -3px; }
+/* Keep Tab navigation in step with its focus ring, even during a long jump. */
+html:has(:focus-visible) { scroll-behavior: auto; }
 ::selection { background: var(--p-accent); color: var(--p-bg); }
 .wrap { width: min(100% - 2 * var(--gut), 1440px); margin-inline: auto; }
 .mono { font: 400 13px/1.45 var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -45,13 +47,36 @@ button:active { transform: translateY(1px) scale(.985); }
 .nav {
   position: sticky; top: 0; z-index: 10;
   margin-bottom: calc(-1 * var(--nav)); height: var(--nav);
-  border-bottom: 1px solid transparent;
-  transition: background .25s, border-color .25s;
 }
-.nav.scrolled, .nav.open {
-  background: rgb(2 3 5 / 78%); border-color: var(--hairline);
-  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+
+/* Adaptive navigation. Keep the blend outside the header's stacking context:
+   dark pixels pass through unchanged, bright ones are capped under the text. */
+body::before, .nav::before {
+  content: ""; pointer-events: none;
+  inset: 0 0 auto; height: calc(var(--nav) * 1.45);
 }
+body::before {
+  position: fixed; z-index: calc(var(--nav-z, 10) - 1);
+  background: linear-gradient(rgb(25 32 40 / 86%) 54%, transparent);
+  mix-blend-mode: darken;
+}
+.nav::before {
+  position: absolute; z-index: -1;
+  -webkit-backdrop-filter: blur(9px) saturate(1.16);
+  backdrop-filter: blur(9px) saturate(1.16);
+  --feather: linear-gradient(rgb(0 0 0 / 82%) 50%, transparent);
+  -webkit-mask-image: var(--feather); mask-image: var(--feather);
+}
+.nav.open, .nav.open > .wrap > .nav__links {
+  background: rgb(4 9 17 / 85%);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+.nav.open::before { display: none; }
+@media (forced-colors: active) {
+  body::before, .nav::before { display: none; }
+  .nav { background: Canvas; }
+}
+/* End adaptive navigation. */
 .nav .wrap, .hero-foot, .sky-controls, .nav__links {
   display: flex; align-items: center;
 }
@@ -65,21 +90,32 @@ button:active { transform: translateY(1px) scale(.985); }
 .sci { color: var(--sci); }
 .brand .domain { color: #a7b3c0; font-weight: 500; }
 .nav__toggle { display: none; }
-.nav__links { gap: clamp(38px, 4.4vw, 76px); }
+.nav__links { position: relative; gap: clamp(38px, 4.4vw, 76px); }
+@media (min-width: 641px) {
+  .nav__links::after {
+    content: ""; position: absolute; bottom: 5px; left: 0; width: 100px; height: 1px;
+    pointer-events: none; background: var(--p-accent); transform-origin: left;
+    transform: translateX(var(--marker-x, 0px)) scaleX(var(--marker-scale, 0));
+    transition: transform .16s ease-out;
+  }
+}
 .nav__links a {
   display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
   min-height: 44px; position: relative; transition: color .22s ease;
 }
-.nav__links a { font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: #dce2ea; }
+.nav__links a {
+  font-size: 17px; font-weight: 500; letter-spacing: -.01em; color: #dce2ea;
+  color: color-mix(in srgb, var(--p-accent) calc(var(--presence, 0) * 100%), #dce2ea);
+}
 .nav__links a::after {
   position: absolute; content: ""; bottom: 5px; left: 0; width: 100%; height: 1px;
-  background: currentColor; transform-origin: left; transform: scaleX(0);
-  transition: transform .32s var(--ease);
+  background: var(--p-accent); transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .18s var(--ease);
 }
-.nav__links a:is(:hover, [aria-current]) {
-  color: var(--p-accent);
-}
-.nav__links a:is(:hover, [aria-current])::after { transform: scaleX(1); }
+.nav__links a:is(:hover, :focus-visible) { color: var(--p-accent); }
+.nav__links a:not([aria-current]):is(:hover, :focus-visible)::after,
+.nav.open a[aria-current]::after { transform: scaleX(1); }
 
 /* One screen for the hero. The stars behind the copy are dimmed in main.js. */
 .hero { position: relative; isolation: isolate; overflow: hidden; }
@@ -140,6 +176,11 @@ h1 {
   padding-block: max(var(--pad), var(--nav) + 20px) clamp(44px, 5.2vw, 76px);
   scroll-margin-top: calc(-1 * var(--nav));
 }
+/* Let the vision anchor settle before the next title enters the viewport. */
+@media (min-width: 1024px) and (min-aspect-ratio: 4/3) {
+  #research { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100svh; }
+  #research .wrap { display: flex; flex-direction: column; justify-content: space-evenly; }
+}
 h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.05em; }
 .research-grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -188,22 +229,33 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   line-height: 1.35; letter-spacing: -.021em; text-wrap: balance;
 }
 
-/* The scroll runway belongs to the gallery alone. Keep the sticky parent unclipped. */
-.nav.scrolled:has(a[href="#projects"][aria-current]) { background: var(--p-bg); }
-.gallery { background: var(--p-bg); position: relative; }
+/* Pin the full sky at the viewport edge. Keep content below the site navigation. */
+.gallery {
+  --bleed: 0px;
+  position: relative;
+  background: linear-gradient(var(--p-bg) 76%, rgb(2 3 5 / 60%));
+}
 .gallery-pin {
   --edge: clamp(30px, 6svh, 88px);
   position: relative; overflow: hidden; isolation: isolate;
   height: calc(100vh - var(--nav));
   height: calc(100dvh - var(--nav));
 }
-.gallery.is-enhanced { height: calc(200vh - var(--nav)); height: calc(100dvh + 100svh - var(--nav)); }
-.is-enhanced .gallery-pin { position: sticky; top: var(--nav); }
+.gallery.is-enhanced {
+  --bleed: var(--nav);
+  --sky-rise: clamp(120px, 22svh, 240px);
+  scroll-margin-top: calc(-1 * var(--nav));
+  height: 200vh; height: calc(100dvh + 100svh);
+}
+.is-enhanced .gallery-pin {
+  position: sticky; top: 0; height: 100vh; height: 100dvh; padding-top: var(--bleed);
+  overflow: visible;
+}
 .gallery-head, .gallery-controls {
   position: absolute; inset-inline: 0; z-index: 1;
   display: flex; align-items: center; justify-content: space-between;
 }
-.gallery-head { top: var(--edge); pointer-events: none; }
+.gallery-head { top: calc(var(--bleed) + var(--edge)); pointer-events: none; }
 .gallery-head h2 { font-size: clamp(28px, 3vw, 50px); }
 .gallery-count {
   color: var(--p-muted); font-size: clamp(14px, 1.2vw, 20px);
@@ -215,6 +267,7 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   overflow-x: auto; scroll-snap-type: x mandatory;
 }
 .is-enhanced .gallery-track {
+  display: grid; grid-template: 100% / 100%; isolation: isolate;
   overflow: visible; scroll-snap-type: none; cursor: grab;
   touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none;
 }
@@ -225,7 +278,41 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   display: flex; align-items: center; scroll-snap-align: start;
 }
 .gallery-slide + .gallery-slide { --light: var(--warm); }
-.gallery-slide :is(img, .gallery-particles) {
+/* Keep the controls stationary. The artwork dissolves in place, while the
+   outgoing words clear the left edge before the new title comes into focus. */
+.is-enhanced .gallery-slide { grid-area: 1 / 1; mix-blend-mode: plus-lighter; }
+.is-enhanced .gallery-slide + .gallery-slide { background: var(--p-bg); }
+.is-enhanced .gallery-slide[aria-hidden="true"] {
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .can-dissolve .gallery-slide {
+    --dissolve: 680ms cubic-bezier(.42, 0, .22, 1);
+    transition: opacity var(--dissolve), visibility 0s;
+  }
+  .can-dissolve .gallery-slide[aria-hidden="true"] {
+    transition: opacity var(--dissolve), visibility 0s 680ms;
+  }
+  .can-dissolve .gallery-slide > :is(img, .gallery-particles, .astro-sky) {
+    transition: scale 900ms cubic-bezier(.22, .7, .21, 1);
+  }
+  .is-enhanced .gallery-slide[aria-hidden="true"] > :is(img, .gallery-particles, .astro-sky) {
+    scale: 1.045;
+  }
+  .can-dissolve .gallery-slide > .wrap > * {
+    --wait: 185ms;
+    transition: opacity 440ms ease-out var(--wait), translate 580ms var(--ease) var(--wait), color .2s;
+  }
+  .can-dissolve .gallery-slide .astro-tagline { --wait: 245ms; }
+  .can-dissolve .gallery-slide .astro-link { --wait: 300ms; }
+  .is-enhanced .gallery-slide[aria-hidden="true"] > .wrap > * {
+    opacity: 0; translate: 0 14px;
+  }
+  .can-dissolve .gallery-slide[aria-hidden="true"] > .wrap > * {
+    transition: opacity 175ms ease-out, translate 360ms ease-in-out;
+  }
+}
+.gallery-slide > :is(img, .gallery-particles) {
   position: absolute; z-index: -1; inset: 0;
   width: 100%; height: 100%; object-fit: contain; object-position: 70% center;
 }
@@ -261,7 +348,7 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   .gallery-head h2 { font-size: min(7.2vw, 46px); }
   .gallery-count { word-spacing: .1em; }
   .gallery-slide { align-items: flex-end; padding-bottom: calc(12svh + 56px); }
-  .gallery-slide :is(img, .gallery-particles) {
+  .gallery-slide > :is(img, .gallery-particles) {
     width: max(116%, 90svh); height: 60%; top: 10%; left: 50%;
     transform: translateX(-70%); object-fit: contain; object-position: 70% center;
   }
@@ -273,53 +360,167 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   .gallery-pin { --edge: 14px; }
   .gallery-head h2 { font-size: min(5vw, 26px); }
   .gallery-slide { align-items: center; padding-bottom: 0; }
-  .gallery-slide :is(img, .gallery-particles) { width: 100%; height: 100%; inset: 0; transform: none; }
+  .gallery-slide > :is(img, .gallery-particles) { width: 100%; height: 100%; inset: 0; transform: none; }
   .gallery-slide h3 { font-size: 6.6vw; }
   .gallery-prev, .gallery-next { width: 44px; height: 44px; }
 }
 
-/* Leave room for the raised letters and their soft glow. */
-.closing {
-  border-top: 1px solid var(--hairline);
-  background-color: rgb(3 8 13 / 68%);
-  --signature-inset: clamp(28px, 4vw, 68px);
-  padding-block: var(--signature-inset) max(var(--signature-inset), env(safe-area-inset-bottom));
-  overflow: clip;
+/* Fade the same sky up behind the end of the preceding section, keeping
+   its copy above the stars. Only the background extends past the pin. */
+#research .wrap { position: relative; z-index: 1; }
+.is-enhanced .astrowm {
+  --bleed: calc(var(--nav) + var(--sky-rise));
+  --sky-edge: linear-gradient(transparent, rgb(0 0 0 / 12%) calc(var(--sky-rise) * .3),
+    rgb(0 0 0 / 88%) calc(var(--sky-rise) * .8), black var(--sky-rise));
+  -webkit-mask-image: var(--sky-edge); mask-image: var(--sky-edge);
+}
+.astrowm {
+  --astro-blue: #87bdff;
+  --astro-ice: #d8e9ff;
+  --space: clamp(12px, 2svh, 24px);
+  margin-top: calc(-1 * var(--bleed));
+  padding-top: var(--bleed);
+  background: #050912 var(--faint-stars, none);
+}
+.astrowm::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -2;
+  background: linear-gradient(to bottom, #05091266, transparent 17%, transparent 46%, #050912),
+    linear-gradient(to right, #050912a1 12%, transparent 78%),
+    url("assets/gallery/astrowm-sky.jpg") center/cover;
+  opacity: .72; mask-image: linear-gradient(black 80%, transparent);
+}
+.astro-sky { position: absolute; inset: var(--bleed) 0 0; pointer-events: none; }
+.astro-universe {
+  position: absolute; top: 51%; left: calc(50% + min(25.52vw, 348px));
+  width: min(67vw, 108svh, 980px); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: -1; mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, transparent 4%, black 34%);
+}
+.astro-spiral {
+  position: absolute; inset: 0; mask-image: radial-gradient(circle, black 49%, transparent 70%);
+  transform: rotate(-21deg) scaleY(.64) rotate(6deg);
+  animation: astro-drift 100s linear infinite alternate;
+  filter: brightness(1.08) saturate(1.16);
+}
+.astro-spiral :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes astro-drift { to { transform: rotate(-21deg) scaleY(.64) rotate(30deg); } }
+body:has(#motion.paused) .astro-spiral,
+.astro-sky:not(.in-view) .astro-spiral { animation-play-state: paused; }
+.astrowm h3 {
+  font-size: min(9vw, 15svh, 150px); line-height: 1;
+  margin-left: -.025em;
+}
+/* Anchor the same blue stops to the highlighted letters in both lines. */
+.astro-wordmark { display: block; width: max-content; color: var(--p-ink); }
+.astrowm .astro-wordmark > span { color: var(--astro-blue); }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .astrowm .astro-wordmark > span {
+    background: linear-gradient(to bottom right, var(--astro-ice), var(--astro-blue) 50%, #6190f2);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .astrowm .astro-wordmark > span { background: none; color: CanvasText; }
+}
+.astro-tagline {
+  margin-top: var(--space); font-size: min(2.38vw, 40px);
+  letter-spacing: -.032em; line-height: 1.3;
+}
+.astro-link {
+  display: inline-flex; align-items: center; gap: .75em; min-height: 44px;
+  margin-top: calc(var(--space) * 1.6); border-bottom: 1px solid;
+  color: var(--astro-blue); font-size: clamp(16px, 1.25vw, 20px); font-weight: 500;
+  transition: color .2s;
+}
+.astro-link svg { transition: transform .25s var(--ease); }
+.astro-link:is(:hover, :focus-visible) { color: var(--astro-ice); }
+.astro-link:is(:hover, :focus-visible) svg { transform: translate(2px,-2px); }
+@media (max-aspect-ratio: 11/10) and (min-height: 511px) {
+  .astrowm {
+    --space: clamp(7px, 1.2svh, 16px);
+    flex-direction: column; align-items: center;
+    padding-block: calc(var(--bleed) + var(--edge) + min(9vw, 60px)) calc(var(--edge) + 64px);
+  }
+  .astro-sky {
+    position: relative; inset: auto; transform: none; flex: 1; width: 100%; aspect-ratio: auto;
+    container-type: size;
+  }
+  .astro-universe { width: min(116vw, 140cqh, 820px); left: 50%; top: 50%; mask-image: none; }
+  .astrowm h3 { font-size: min(18vw, 10svh, 108px); }
+  .astro-tagline { font-size: clamp(20px, 5.7vw, 32px); }
+  .astro-link { margin-top: var(--space); }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .astrowm { --space: 6px; }
+  .astrowm h3 { font-size: min(8vw, 12svh); }
+  .astro-tagline { font-size: min(2.75vw, 23px); }
+  .astro-link { margin-top: 4px; }
 }
 
+/* Let the page's continuous star field show through the last sky. */
+.gallery-slide:last-child {
+  --sky-end: linear-gradient(black 78%, transparent);
+  -webkit-mask-image: var(--sky-end); mask-image: var(--sky-end);
+}
+.closing {
+  --inset: clamp(28px, 5.5svh, 76px);
+  display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100dvh;
+  scroll-margin-top: calc(-1 * var(--nav));
+  padding-block: calc(var(--nav) + var(--inset)) max(var(--inset), env(safe-area-inset-bottom));
+  background:
+    linear-gradient(rgb(2 3 5 / 60%), rgb(2 4 8 / 54%) 34%, rgb(2 4 8 / 22%)),
+    radial-gradient(ellipse 78% 72% at 86% 102%, rgb(14 75 112 / 22%), transparent);
+  overflow: clip;
+}
+.closing > .wrap { display: flex; flex: 1; flex-direction: column; }
 .footer-info {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
-  gap: 18px var(--gap); margin-bottom: var(--signature-inset);
-  color: #dce7ef; font-size: clamp(17px, 1.42vw, 22px);
-  letter-spacing: -.02em; line-height: 1.45;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: clamp(38px, 6svh, 74px) 7vw;
+  margin-block: auto; padding-block: 24px clamp(48px, 7svh, 96px);
 }
 .footer-intro, .footer-contact {
-  display: grid; align-items: center; justify-items: start;
-  grid-template-rows: auto minmax(44px,auto); min-width: 0;
+  display: grid; justify-items: start; min-width: 0;
 }
+.footer-intro p:first-child {
+  font-size: clamp(26px, 2.42vw, 40px); font-weight: 500;
+  letter-spacing: -.035em; line-height: 1.18; text-wrap: balance;
+}
+.footer-intro p:first-child span { white-space: nowrap; }
 .footer-intro p + p {
-  color: var(--p-muted); font-size: clamp(15px, 1.1vw, 17px);
-  letter-spacing: 0; line-height: 1.55; text-wrap: balance;
+  max-width: 52ch; margin-top: clamp(14px, 2svh, 24px);
+  color: var(--p-muted); font-size: clamp(16px, 1.26vw, 20px);
+  line-height: 1.6; text-wrap: balance;
 }
 .footer-rights {
-  grid-column: 1 / -1; color: #93a4b5;
+  margin-top: clamp(28px, 6svh, 78px); color: #93a4b5;
   font-size: clamp(13px, .95vw, 15px); letter-spacing: 0;
 }
 .footer-contact h2 {
   color: #9eb5c6; text-transform: uppercase; letter-spacing: .14em;
-  font-size: 12px; line-height: inherit;
+  font-size: 13px; margin-bottom: 8px;
 }
 .footer-contact a {
   display: inline-flex; align-items: center; min-height: 44px;
-  gap: .5em; min-width: 0; overflow-wrap: anywhere;
+  font-size: clamp(21px, 2vw, 34px); line-height: 1.2; letter-spacing: -.025em;
+  gap: .55em; min-width: 0; overflow-wrap: anywhere;
   transition: color .2s ease;
 }
-.footer-contact svg { width: 1em; height: 1em; color: var(--sci); }
+.footer-contact svg { width: .9em; height: .9em; color: var(--sci); transition: transform .25s var(--ease); }
 .footer-contact a:is(:hover, :focus-visible) { color: var(--p-accent); }
-@media (max-width: 640px) {
+.footer-contact a:is(:hover, :focus-visible) svg { transform: translate(2px,-2px); }
+@media (max-width: 900px) and (orientation: portrait), (max-width: 700px) {
   .footer-info { grid-template-columns: minmax(0, 1fr); }
-  .footer-intro { grid-template-rows: auto auto; gap: 6px; }
+  .footer-intro p:first-child { font-size: clamp(25px, 7.3vw, 40px); }
   .footer-intro p + p { text-wrap: pretty; }
+  .footer-contact a { font-size: clamp(19px, 5.6vw, 30px); }
+}
+@media (max-height: 670px) {
+  .closing { --inset: 22px; }
+  .footer-info { padding-block: 10px 32px; row-gap: 24px; }
+  .footer-rights { margin-top: 26px; }
 }
 
 /* The footer stays flat until a mouse enters a word. These two
@@ -384,8 +585,8 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   :root { --gut: 6vw; --nav: 68px; --pad: 74px; }
   .brand { font-size: 25px; }
   .nav__toggle {
-    display: grid; width: 44px; height: 44px; justify-items: center; align-content: center;
-    gap: 6px; margin-right: -8px; position: relative;
+    display: grid; width: 44px; height: 44px; justify-items: end; align-content: center;
+    gap: 6px; position: relative;
   }
   .nav__toggle span { width: 24px; height: 1.5px; background: currentColor; transition: transform .24s; }
   .open .nav__toggle span:first-child { transform: translateY(3.75px) rotate(45deg); }
@@ -432,7 +633,7 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   .hero__lead { max-width: 49vw; line-height: 1.35; }
 }
 
-/* Content is always readable. The gentle entrance only plays once. */
+/* The first impression is timed. Subsequent reveals follow the reader. */
 @keyframes rise {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
@@ -441,10 +642,54 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   .m-enter [data-enter] .hero-text > * { animation: rise .78s var(--ease) backwards; }
   .m-enter [data-enter] .hero__lead { animation-delay: 80ms; }
   .arrive { animation: rise .68s var(--ease) backwards; }
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 24%) {
+    @keyframes reveal-section {
+      from { opacity: .25; translate: 0 18px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+    @keyframes fade-section { from { opacity: .24; } to { opacity: 1; } }
+    .vision-lead, .research-grid .card, .footer-info, .signature {
+      animation: reveal-section ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 23%;
+    }
+    .hero {
+      animation: fade-section ease-in reverse both;
+      animation-timeline: view();
+      animation-range: exit 18% exit 85%;
+    }
+    .gallery {
+      animation: fade-section ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 52%;
+    }
+    .gallery-controls:not(:focus-within, :hover) {
+      animation: fade-section ease-out reverse both;
+      animation-timeline: view();
+      animation-range: cover 40% exit 90%;
+    }
+  }
+  html.jumping { scroll-behavior: auto; }
+  .jumping .nav { view-transition-name: site-header; }
+  ::view-transition-group(site-header) { animation-duration: .32s; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .card:hover, .card:hover .motif, button:active { transform: none; }
   #motion { display: none; }
+}
+
+/* Page transitions */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  @keyframes page-out { to { opacity: 0; } }
+  @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+  ::view-transition-group(root) { animation-duration: .48s; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-timing-function: cubic-bezier(.35, 0, .2, 1);
+    mix-blend-mode: plus-lighter;
+  }
+  ::view-transition-old(root) { animation-name: page-out; }
+  ::view-transition-new(root) { animation-name: page-in; }
 }
