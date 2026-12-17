@@ -1583,7 +1583,7 @@
 
   // Geospatial illustration. One nadir-pointing Earth observer, enlarged
   // for readability. The orbit, instrument footprint and time are schematic.
-  function earthObserver(R) {
+  function earthObserver(R, tilt, pitch, rotationPeriod, groundInk) {
     const {cos,sin,sqrt} = Math;
     const a = -.421, k = .365, d = sqrt(1-k*k);
     const A = [cos(a),sin(a),0], B = [-k*sin(a),k*cos(a),d];
@@ -1685,49 +1685,113 @@
       c.restore();
     }
 
-    function camera(c,phase,U,V,W) {
-      if (U[2] <= 0) return;
-      // Rotate the scan direction around the optical axis during a pass.
-      // The footprint stays centred on the subsatellite point.
-      const roll = .96*sin(phase)**4;
-      const across = mix(V,cos(roll),W,sin(roll));
-      const along = mix(W,cos(roll),V,-sin(roll));
-      const zoom = .5 + .5*sin(4*phase-.20);
-      const width = 7.5 + 10.5*zoom, depth = 3.1 + 3.7*zoom;
-      const tip = mul(U,orbit-8.4);
-      function ground(x,y) {
-        const p = sum(mul(U,sqrt(R*R-x*x-y*y)),mix(across,x,along,y));
-        // When only part of the swath is visible, end it at the limb.
-        if (p[2] < 0) return mul([p[0],p[1],0],R/Math.hypot(p[0],p[1]));
-        return p;
+    // A pushbroom imager reads across the track. Successive lines make a
+    // strip on the rotating surface. The detector angles stay fixed in orbit.
+    const columns = 8, rowTime = .15, rowCount = 13;
+    const detectors = Array.from({length: columns+1}, (_,i) => {
+      const angle = .245 * (2*i/columns-1);
+      return [R*cos(angle),R*sin(angle)];
+    });
+    const earthAxis = [sin(tilt)*cos(pitch),cos(tilt)*cos(pitch),-sin(pitch)];
+    function rotateGround(v,angle) {
+      const [x,y,z] = earthAxis;
+      const s = sin(angle), f = cos(angle), dot = x*v[0]+y*v[1]+z*v[2];
+      return [
+        v[0]*f + (y*v[2]-z*v[1])*s + x*dot*(1-f),
+        v[1]*f + (z*v[0]-x*v[2])*s + y*dot*(1-f),
+        v[2]*f + (x*v[1]-y*v[0])*s + z*dot*(1-f)
+      ];
+    }
+    function detectorRow(phase,age) {
+      const previous = phase - age*TAU/period;
+      const spin = age*TAU/rotationPeriod;
+      const center = rotateGround(mix(A,cos(previous),B,sin(previous)),spin);
+      const across = rotateGround(N,spin);
+      return detectors.map(([u,v]) => mix(center,u,across,v));
+    }
+    // Clip in depth before projection so the ground track can round the limb
+    // independently of the spacecraft and leave no mirrored cells behind it.
+    function horizon(p,q) {
+      const f = p[2]/(p[2]-q[2]);
+      return mix(p,1-f,q,f);
+    }
+    function visibleEdge(points) {
+      const edge = [];
+      for (let i=0;i<points.length;i++) {
+        const p = points[i], prev = points[i-1];
+        if (i && (p[2]>=0) !== (prev[2]>=0)) edge.push(horizon(prev,p));
+        if (p[2]>=0) edge.push(p);
       }
-      const rim = [], outline = [];
-      for (let i=0;i<=24;i++) rim.push(ground(width*(i/12-1),0));
-      for (let i=0;i<48;i++) {
-        const ray = TAU*i/48;
-        outline.push(ground(width*cos(ray),depth*sin(ray)));
-      }
-      // The fan, surface swath and moving scan line share the same aperture.
-      c.save();
-      c.globalCompositeOperation = 'lighter';
-      c.globalAlpha = smooth(clamp(U[2]*10));
-      const cone = gradient(c,tip,ground(0,0),['#cffbff65','#6ce2ff54','#47baff18']);
-      face(c,[tip,...rim],cone);
-      for (const side of [-1,1]) line(c,tip,ground(side*width,0),'#a5f4ff80',.38);
-      const sweep = .93*sin(8*phase-1);
-      const scan = width*sweep, half = depth*sqrt(1-sweep*sweep);
-      const hit = ground(scan,0);
-      line(c,tip,hit,'#b6f9ff8a',.46);
-      c.globalAlpha = smooth(clamp(U[2]*6.6));
-      face(c,outline,'#1fc7ff2e','#82edffb5',.48);
+      return edge;
+    }
+    function strokeEdge(c,edge,color,width) {
+      if (edge.length<2) return;
       c.beginPath();
-      rim.forEach(([x,y],i)=>i ? c.lineTo(x,y) : c.moveTo(x,y));
-      c.strokeStyle = '#bdf6ff8a';
-      c.lineWidth = .48;
-      c.stroke();
-      line(c,ground(scan,-half),ground(scan,half),'#94f8ffd6',.65);
-      glow(c,hit[0],hit[1],4.2+1.8*zoom,'#38e1ff',.9);
-      point(c,hit[0],hit[1],.83,'#edfaff');
+      edge.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
+      c.strokeStyle = color; c.lineWidth = width; c.stroke();
+    }
+    function drawSurvey(c,t,phase) {
+      const head = detectorRow(phase,0);
+      const index = Math.floor(t/rowTime);
+      const remainder = t-index*rowTime;
+      const oldest = phase-rowCount*rowTime*TAU/period;
+      // Even the tips of the detector line are hidden midway through the far pass.
+      if (sin(phase)<-.5 && sin(oldest)<-.5) return;
+      c.save();
+      c.lineJoin = 'round';
+      let newer = head;
+      for (let i=0;i<rowCount;i++) {
+        const age = remainder+i*rowTime;
+        const older = detectorRow(phase,age);
+        const strength = (1-age/(rowCount*rowTime))**1.5;
+        const rowIndex = index-i;
+        // A faint contact print: discrete detector returns, with wider
+        // registration marks every fourth line. Terrain shows through it.
+        c.globalAlpha = strength;
+        for (let j=0;j<columns;j++) {
+          const cell = [newer[j],newer[j+1],older[j+1],older[j]];
+          if (cell.every(p=>p[2]<0)) continue;
+          const polygon = cell.every(p=>p[2]>=0) ? cell : visibleEdge([...cell,cell[0]]);
+          const sample = mix(older[j],.5,older[j+1],.5);
+          face(c,polygon,groundInk(sample,t));
+        }
+        const edge = visibleEdge(older);
+        strokeEdge(c,edge,rowIndex%4===0 ? '#a4fce988' : '#72daca42',rowIndex%4===0 ? .34 : .23);
+        for (const j of [0,columns/2,columns]) {
+          strokeEdge(c,visibleEdge([newer[j],older[j]]),j===columns/2 ? '#9ef4da44' : '#94ffeea8',.33);
+        }
+        newer = older;
+      }
+      c.restore();
+
+      const edge = visibleEdge(head);
+      if (edge.length<2 || sin(phase)<=0) return;
+      const tip = mul(mix(A,cos(phase),B,sin(phase)),orbit-8.25);
+      const mid = head[columns/2];
+      c.save();
+      c.globalAlpha = smooth(clamp(sin(phase)*4));
+      // Keep the air almost clear. One moving bundle of light meets the
+      // detector line, with the highest contrast at the point of contact.
+      const light = gradient(c,tip,mid,['#92eeff1c','#58cfff0a','#69f6d82e']);
+      face(c,[tip,...edge],light);
+      const beam = .5+.47*sin(t*3.5+.36);
+      const offset = beam*columns, j = Math.floor(offset);
+      const hit = mix(head[j],1-(offset-j),head[j+1],offset-j);
+      if (hit[2]>=0) {
+        const left = head[Math.max(0,j-1)], right = head[Math.min(columns,j+2)];
+        const bundle = visibleEdge([mix(hit,.46,left,.54),hit,mix(hit,.46,right,.54)]);
+        face(c,[tip,...bundle],gradient(c,tip,hit,['#b6fff141','#69e6ff29','#84ffe477']));
+        const core = gradient(c,tip,hit,['#c1fff19e','#b4f9ff56','#b4ffe9ce']);
+        line(c,tip,hit,core,.53);
+      }
+      strokeEdge(c,edge,'#073d558a',1.45);
+      c.globalCompositeOperation = 'lighter';
+      strokeEdge(c,edge,'#32e8ca38',2.6);
+      strokeEdge(c,edge,'#91ffeac9',.64);
+      if (hit[2]>=0) {
+        glow(c,hit[0],hit[1],3.4,'#56ffe2',.8);
+        point(c,hit[0],hit[1],.67,'#e9fff6');
+      }
       c.restore();
     }
     function satellite(c,phase) {
@@ -1740,7 +1804,6 @@
       const W = mix(T,cos(roll),N,-sin(roll));
       const O = mul(U,orbit);
       const P = (u,v,w) => sum(sum(O,mul(U,u)),mix(V,v,W,w));
-      camera(c,phase,U,V,W);
       c.save();
       c.lineJoin = 'round';
       c.lineCap = 'round';
@@ -1828,7 +1891,8 @@
       c.restore();
     }
     return function pass(c,t,front) {
-      const phase = .13 + t*TAU/period;
+      const phase = 2.18 + t*TAU/period;
+      if (front) drawSurvey(c,t,phase);
       path(c,front,phase);
       if ((sin(phase)>=0) === front) satellite(c,phase);
     };
@@ -1874,7 +1938,7 @@
     sky.fillStyle = limb;
     sky.fillRect(-130,-85,260,170);
     sky.globalCompositeOperation = 'source-over';
-    const tilt = -.24, pitch = .31;
+    const tilt = -.24, pitch = .31, rotationPeriod = 42;
     for (let i=0; i<side*side; i++) {
       const x = (i % side + .5)*2/side - 1;
       const y = 1 - (Math.floor(i / side) + .5)*2/side;
@@ -1934,7 +1998,21 @@
       refreshStill();
     });
     const visible = new Int32Array(samples);
-    const orbit = earthObserver(R);
+    // Look up each detector sample in the same surface map as the globe.
+    // Open water, coasts and land cover produce different false-color returns.
+    const mapTurn = t => 651 - t*1024/rotationPeriod;
+    function groundInk(p,t) {
+      if (!tex) return '#42c3c558';
+      const x = min(side-1,max(0,Math.floor((1+p[0]/R)*side/2)));
+      const y = min(side-1,max(0,Math.floor((1+p[1]/R)*side/2)));
+      const i = y*side+x;
+      const lon = Math.floor(cols[i]+mapTurn(t)) & 1023;
+      const j = (rows[i]+lon)*4;
+      if (tex[j+3]) return tex[j+1]>65 ? '#39d4c76b' : '#147cab67';
+      if (tex[j]>150) return '#c6ddab72';
+      return tex[j+1]-tex[j]>82 ? '#52d6ab84' : '#83e7c484';
+    }
+    const orbit = earthObserver(R,tilt,pitch,rotationPeriod,groundInk);
     function drawGlobe(c,t) {
       // An opaque-origin local file can draw the map but cannot read pixels.
       if (localMap) {
@@ -1942,7 +2020,7 @@
         c.beginPath();
         c.arc(0, 0, R, 0, TAU);
         c.clip();
-        const offset = (t / 42 % 1) * R * 4;
+        const offset = (t / rotationPeriod % 1) * R * 4;
         c.drawImage(localMap, offset - R * 2, -R, R * 4, R * 2);
         c.drawImage(localMap, offset - R * 6, -R, R * 4, R * 2);
         const shade = c.createRadialGradient(-R*.42,-R*.54,0,0,0,R);
@@ -1956,7 +2034,7 @@
         return;
       }
       if (!tex) return;
-      const turn = 651 - t * 1024 / 42;
+      const turn = mapTurn(t);
       const drift = turn - t*2.6;
       for (let p=0; p<visible.length; p++) {
         const i=visible[p], j=i*4;
@@ -1998,6 +2076,18 @@
     const quad = new Uint16Array(cells*4);
     for (let i=0; i<coord.length; i++) coord[i]=(pair(2+i)<<16>>16)*.0005;
     for (let i=0; i<quad.length; i++) quad[i]=pair(2+coord.length+i)*3;
+    // Raise the waist and hip slightly, then distribute the extra reach
+    // along the thigh and shin. The kneecaps, ankles and feet move intact.
+    for (let i=0;i<coord.length;i+=3) {
+      const y=coord[i+1];
+      if (y>=-3.2) continue;
+      const trunk=smooth(clamp((3.05-abs(coord[i]))/.65));
+      const lift=.18*smooth(clamp((-y-3.2)/3.1));
+      const thigh=1.04*smooth(clamp((-y-7.0)/4.25));
+      const shin=.78*smooth(clamp((-y-11.6)/3));
+      const forearm=.19*smooth(clamp((-y-3.5)/2.85));
+      coord[i+1]+=trunk*(lift-thigh-shin)-(1-trunk)*forearm;
+    }
     // Close the lids in object space. Merge the upper and lower rims
     // into a shallow arc that turns and scans with the rest of the mesh.
     for (let i=0;i<coord.length;i+=3) {
@@ -2147,7 +2237,8 @@
       const wide=ease(1.5,9.75)*(1-reset);
       const turn=ease(.5,8.7)*(1-reset);
       const body=ease(2.15,5.45)*(1-ease(13,15.75));
-      unit=55*Math.pow(9.24/55,wide);
+      // Frame the longer standing pose from the same crown to the floor.
+      unit=55*Math.pow(8.50/55,wide);
       detail=1-wide;
       edgeMask=smooth(clamp(detail*32));
       const yaw=-1.21+1.19*turn+.095*sin(t*TAU/scanCycle);
