@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#050912">
 <!-- A transparent tab prevents browsers from borrowing a site-wide favicon. -->
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAEklEQVR4nGNgGAWjYBSMAggAAAQQAAFVN1rQAAAAAElFTkSuQmCC">
-<link rel="stylesheet" href="static/css/style.css?v=16.1">
+<link rel="stylesheet" href="static/css/style.css?v=17.0">
 <link rel="stylesheet" href="static/css/explorer.css?v=14.0">
 <link rel="stylesheet" href="static/css/architecture.css?v=11.0">
 <link rel="stylesheet" href="static/css/model-panels.css?v=12.0">
@@ -27,26 +27,10 @@
    <span class="brand-full">Astronomical World Model</span>
    <span class="brand-short">AstroWM</span>
   </a>
-  <nav id="sections" aria-label="Sections">
-   <a href="#film">Film</a><a href="#explorer">Explorer</a>
-   <a href="#method">Model</a>
-   <div class="bench-nav">
-    <a href="#benchmark">Benchmark</a>
-    <button type="button" class="bench-toggle" aria-expanded="false" aria-controls="bench-links" aria-label="Benchmark subsections">
-     <svg viewBox="0 0 12 8" width="11" height="8" fill="none" aria-hidden="true"><path d="m1.5 1.75 4.5 4.5 4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <div id="bench-links" hidden>
-     <a href="#split">Datasets</a>
-     <a href="#results">Results</a>
-    </div>
-   </div>
-   <a href="#citation">Citation</a>
-   <a class="home-link" href="https://www.recursci.com/">
-    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="M14 8H2m5-5L2 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Back to RecurSci
-   </a>
-  </nav>
-  <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="sections" aria-label="Toggle sections"><i></i><i></i></button>
+  <a class="home-link" href="https://www.recursci.com/">
+   <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="M14 8H2m5-5L2 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   Homepage
+  </a>
  </div>
  <div class="progress" aria-hidden="true"></div>
 </header>
@@ -222,6 +206,21 @@
   <h2><span>06</span> Acknowledgments</h2>
   <p class="prose">We thank the <a href="https://www.ztf.caltech.edu/">Zwicky Transient Facility</a> team for the alert stream and the <a href="https://sites.astro.caltech.edu/ztf/bts/">Bright Transient Survey</a> team for the transient sample. <a href="https://alerce.science/">ALeRCE</a> made the ZTF alerts publicly available, and <a href="https://outerspace.stsci.edu/display/PANSTARRS/">Pan-STARRS1</a> provided images and catalog data for the host galaxies. We are grateful to the developers of <a href="https://github.com/KellerJordan/Muon">Muon</a>, the optimizer we used to pretrain AstroWM. We thank Dr. Joahan Castaneda Jaimes for helping us access the survey data.</p>
 
+<<<<<<< HEAD
+ </section>
+</main>
+<footer class="shell footer">
+ <span>AstroWM · 2026</span>
+ <a href="#split">Data sources ↑</a>
+ <a href="#top">Back to top ↑</a>
+</footer>
+<script src="static/js/main.js?v=19.0"></script>
+<script src="static/js/supernovae.js?v=8.0"></script>
+<script src="static/js/explorer.js?v=11.0"></script>
+<script src="static/js/model-panels.js?v=12.0"></script>
+<script src="static/js/architecture.js?v=11.0"></script>
+<script src="static/js/comparison.js?v=15.0"></script>
+=======
  </section>
 </main>
 <footer class="shell footer">
@@ -235,5 +234,6 @@
 <script src="static/js/model-panels.js?v=12.0"></script>
 <script src="static/js/architecture.js?v=11.0"></script>
 <script src="static/js/comparison.js?v=15.0"></script>
+>>>>>>> 6e35c7cbfe31176e95996152dc90c8fc7d78f355
 </body>
 </html>

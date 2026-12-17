@@ -245,51 +245,7 @@ const TASKS = {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const nav = $('.nav'), menu = $('.menu-toggle');
-  const compact = matchMedia('(max-width: 860px)');
-  const benchNav = $('.bench-nav'), toggle = $('.bench-toggle'), submenu = $('#bench-links');
-  const setSubmenu = open => {
-    submenu.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-  };
-  const setMenu = open => {
-    nav.classList.toggle('open', open);
-    menu.setAttribute('aria-expanded', String(open));
-    setSubmenu(open && compact.matches);
-  };
-  compact.addEventListener('change', () => setMenu(false));
-  menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
-  toggle.addEventListener('click', () => setSubmenu(submenu.hidden));
-  benchNav.addEventListener('pointerenter', e => {
-    if (!compact.matches && e.pointerType === 'mouse') setSubmenu(true);
-  });
-  benchNav.addEventListener('pointerleave', e => {
-    if (!compact.matches && e.pointerType === 'mouse' && !submenu.contains(document.activeElement)) setSubmenu(false);
-  });
-  benchNav.addEventListener('focusout', e => {
-    if (!compact.matches && !benchNav.contains(e.relatedTarget)) setSubmenu(false);
-  });
-  benchNav.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    setSubmenu(true);
-    const items = [...submenu.querySelectorAll('a')];
-    const i = items.indexOf(e.target);
-    const next = e.key === 'ArrowDown' ? i + 1 : (i < 0 ? items.length : i) - 1;
-    items[(next + items.length) % items.length].focus();
-  });
-  document.addEventListener('click', e => {
-    if (!menu.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    if (!submenu.hidden && (!compact.matches || benchNav.contains(document.activeElement))) {
-      if (submenu.contains(document.activeElement)) toggle.focus();
-      setSubmenu(false);
-    } else if (nav.classList.contains('open')) { setMenu(false); menu.focus(); }
-  });
-  const links = $$('#sections a[href^="#"]');
-  const sections = links.map(a => $(a.hash));
+  const film = $('#film');
   const mosaic = $('.mosaic'), wall = $('.wall');
   const peakWallScale = 6.2;
   function updateWall() {
@@ -305,18 +261,16 @@ const TASKS = {
   }
 
   const progress = $('.progress'), brand = $('.brand');
-  let pending = false, current;
+  let pending = false, shortBrand;
   function update() {
     pending = false;
     const height = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = 'scaleX(' + Math.max(0, Math.min(1, scrollY / (height || 1))) + ')';
-    const idx = scrollY <= 0 ? -1 : sections.reduce((j, section, i) => section.getBoundingClientRect().top < innerHeight * .36 ? i : j, -1);
-    if (idx !== current) {
-      current = idx;
-      brand.classList.toggle('is-short', idx >= 0);
-      brand.setAttribute('aria-label', (idx < 0 ? 'Astronomical World Model' : 'AstroWM') + ' home');
-      links.forEach((a,i) => i === idx ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
-      benchNav.classList.toggle('is-current', idx >= 0 && benchNav.contains(links[idx]));
+    const short = innerWidth <= 420 || (scrollY > 0 && film.getBoundingClientRect().top < innerHeight * .36);
+    if (short !== shortBrand) {
+      shortBrand = short;
+      brand.classList.toggle('is-short', short);
+      brand.setAttribute('aria-label', (short ? 'AstroWM' : 'Astronomical World Model') + ' home');
     }
     updateWall();
   }
