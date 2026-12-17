@@ -80,10 +80,10 @@ h1{font-weight:650;font-size:clamp(80px,9.6vw,140px);line-height:.99;letter-spac
 sup{color:#91c3ff;font:.68em var(--mono);margin-left:2px}
 .affiliations{font-size:clamp(13px,1.05vw,15px);margin-top:11px;color:#b8c9df;letter-spacing:.035em}
 .affiliations sup{margin:0 3px 0 0}
-.resources{align-items:baseline;gap:clamp(30px,3.35vw,48px);font-size:15px;color:#c0dcff;white-space:nowrap}
-.resources .pending,.resources a{padding-block:6px}
-.resources .pending{color:#c3cfdf}
-.resources small{display:block;margin-top:2px;font-size:.8em;color:#97a9c2}
+.resources{gap:clamp(26px,2.8vw,42px);font-size:15px;color:#c0dcff;white-space:nowrap}
+.resources a{display:inline-flex;align-items:center;gap:.42em;padding-block:6px}
+.resources img{width:1.27em;height:1.27em;flex:none}
+.resources .hf-logo{width:1.45em;height:1.45em}
 .section{margin-block:clamp(88px,10vw,150px);position:relative}
 #overview,#bench{position:absolute;top:0}
 #film{margin-top:clamp(55px,7vw,110px)}
@@ -168,6 +168,7 @@ h2 span{color:#83baff;font-size:.92em;font-weight:400;font-variant-numeric:tabul
  .author-row{font-size:clamp(11px,2.95vw,15px)}
  .affiliations{font-size:clamp(12px,2.8vw,14px);gap:0 4.5vw;margin-top:8px}
  .resources{width:min(100%,390px);justify-content:space-between;gap:0;font-size:clamp(12px,3.36vw,15px)}
+ .resources a{gap:.32em;min-height:40px}
 }
 @media(max-width:385px){
  .author-row{gap:0 1.8vw;letter-spacing:-.018em}
@@ -177,6 +178,8 @@ h2 span{color:#83baff;font-size:.92em;font-weight:400;font-variant-numeric:tabul
  .author-row{display:contents}
  .authors{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px}
  .btn{padding:0 6px;font-size:12px;gap:4px}
+ .resources a{flex-direction:column;gap:4px}
+ .resources img,.resources .hf-logo{width:19px;height:19px}
 }
 @media(max-width:680px){
  :root{--gutter:5.3vw}
