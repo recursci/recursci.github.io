@@ -174,7 +174,7 @@
 
     return `<svg viewBox="0 0 390 216" role="img" aria-label="${name}. ${escape(model)} ${baseline.toFixed(digits)}. AstroWM ${ours.toFixed(digits)}.">
       ${grid}<g text-anchor="middle">
-      ${column(138, baseline, model, "#94cfff", "#296bc2", "cmp-baseline")}
+      ${column(138, baseline, model, "#cecece", "#737373", "cmp-baseline")}
       ${column(294, ours, "AstroWM", "#ffdb83", "#b0782d", "cmp-ours")}</g>
       </svg>`;
   }

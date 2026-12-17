@@ -11,10 +11,10 @@
 <meta name="theme-color" content="#050912">
 <!-- A transparent tab prevents browsers from borrowing a site-wide favicon. -->
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAEklEQVR4nGNgGAWjYBSMAggAAAQQAAFVN1rQAAAAAElFTkSuQmCC">
-<link rel="stylesheet" href="static/css/style.css?v=15.0">
+<link rel="stylesheet" href="static/css/style.css?v=16.1">
 <link rel="stylesheet" href="static/css/explorer.css?v=14.0">
 <link rel="stylesheet" href="static/css/architecture.css?v=11.0">
-<link rel="stylesheet" href="static/css/model-panels.css?v=11.0">
+<link rel="stylesheet" href="static/css/model-panels.css?v=12.0">
 <link rel="stylesheet" href="static/css/comparison.css?v=12.0">
 <link rel="preload" as="image" href="static/media/galaxy.jpg">
 </head>
@@ -41,6 +41,10 @@
     </div>
    </div>
    <a href="#citation">Citation</a>
+   <a class="home-link" href="https://www.recursci.com/">
+    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="M14 8H2m5-5L2 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to RecurSci
+   </a>
   </nav>
   <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="sections" aria-label="Toggle sections"><i></i><i></i></button>
  </div>
@@ -184,7 +188,8 @@
       </table>
     </div>
     <div class="sources">
-      <span>Data sources</span>
+      <strong>Data sources</strong>
+      <p>To request access to the data, follow the instructions on each provider’s website.</p>
       <ul>
         <li><a href="https://sites.astro.caltech.edu/ztf/bts/explorer.php">ZTF Bright Transient Survey</a></li>
         <li><a href="https://alerce.online/">ZTF public alerts via ALeRCE</a></li>
@@ -204,15 +209,11 @@
   <h2><span>05</span> Cite this work</h2>
   <div class="bibtex">
     <button id="copy" type="button">Copy BibTeX</button>
-<pre id="bib">@misc{liu2026astrowm,
-  title         = {{AstroWM}: Recursive World Modeling for
-                   Astronomical Transient Forecasting},
-<span class="bib-author">  author        = {Jingyi Liu and Ge-Peng Ji and Yulian Wu and Chong-Chong He and Salman Khan and Fahad Shahbaz Khan and Rao Muhammad Anwer},</span>
-  year          = {2026},
-  eprint        = {2612.24370},
-  archivePrefix = {arXiv},
-  primaryClass  = {astro-ph.IM},
-  url           = {https://arxiv.org/abs/2612.24370}
+<pre id="bib">@article{liu2026astrowm,
+  title={AstroWM: Recursive World Modeling for Astronomical Transient Forecasting},
+<span class="bib-author">  author={Jingyi Liu and Ge-Peng Ji and Yulian Wu and Chong-Chong He and Salman Khan and Fahad Shahbaz Khan and Rao Muhammad Anwer},</span>
+  journal={arXiv preprint arXiv:2612.24370},
+  year={2026}
 }</pre>
   </div>
 
@@ -228,11 +229,11 @@
  <a href="#split">Data sources ↑</a>
  <a href="#top">Back to top ↑</a>
 </footer>
-<script src="static/js/main.js?v=17.0"></script>
+<script src="static/js/main.js?v=18.0"></script>
 <script src="static/js/supernovae.js?v=8.0"></script>
 <script src="static/js/explorer.js?v=11.0"></script>
-<script src="static/js/model-panels.js?v=11.0"></script>
+<script src="static/js/model-panels.js?v=12.0"></script>
 <script src="static/js/architecture.js?v=11.0"></script>
-<script src="static/js/comparison.js?v=14.0"></script>
+<script src="static/js/comparison.js?v=15.0"></script>
 </body>
 </html>

@@ -288,7 +288,7 @@ const TASKS = {
       setSubmenu(false);
     } else if (nav.classList.contains('open')) { setMenu(false); menu.focus(); }
   });
-  const links = $$('#sections a');
+  const links = $$('#sections a[href^="#"]');
   const sections = links.map(a => $(a.hash));
   const mosaic = $('.mosaic'), wall = $('.wall');
   const peakWallScale = 6.2;

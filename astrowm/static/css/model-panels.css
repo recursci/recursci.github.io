@@ -212,6 +212,23 @@
   background: #fff;
   box-shadow: 0 0 0 5px #78bbff20;
 }
+/* Share the SVG's width at every breakpoint. The thumb centre travels from Now to the last visit. */
+#architecture .arch-detail .mp-forecast .mp-main {
+  width: min(100%, 528px);
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: center;
+  gap: 12px;
+}
+#architecture .arch-detail .mp-forecast .mp-slider {
+  justify-self: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 4px;
+}
+#architecture .arch-detail .mp-forecast .mp-slider input {
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  background-size: calc(100% - 16px) 3px;
+}
 #architecture .arch-detail .mp-legend {
   display: flex;
   gap: 1.3em;

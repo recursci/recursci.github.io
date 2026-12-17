@@ -271,16 +271,22 @@
 
   function forecast(root, sn) {
     const {points, history, at} = sn;
+    const first = history[0][0], end = points[points.length - 1][0];
+    const width = 470;
+    const x = d => 38 + 407 * (d - first) / (end - first);
+    // Now is a measured anchor. Subsequent visits are irregularly spaced in time.
+    const visits = [[at, null, history[history.length - 1][1]], ...points];
+    const offsets = visits.map(([day]) => day - at);
     let reveal = false;
     root.innerHTML = `
-      <div class="mp-stage">
+      <div class="mp-stage mp-forecast">
         <div class="mp-main">
           <div class="mp-legend"><span>r-band flux · nMgy</span><span>Forecast</span><span>Observed</span></div>
-          <svg class="mp-curve" viewBox="0 0 470 202" role="img" aria-label="Forecast and observed r-band flux"></svg>
+          <svg class="mp-curve" viewBox="0 0 ${width} 202" role="img" aria-label="Forecast and observed r-band flux"></svg>
+          ${range('time', 'Look ahead', 0, end - at)}
         </div>
         <div class="mp-side">
           ${heading(sn)}
-          ${range('time', 'Look ahead', 0, points.length - 1)}
           <div class="mp-values" aria-live="polite"></div>
           <button class="mp-reveal" type="button"></button>
         </div>
@@ -288,22 +294,23 @@
     const time = root.querySelector('[name="time"]');
     const toggle = root.querySelector('.mp-reveal');
     const curve = root.querySelector('.mp-curve');
-    const first = history[0][0], end = points[points.length - 1][0];
-    const x = d => 38 + 407 * (d - first) / (end - first);
+    time.step = 'any';
+    time.parentElement.style.marginInline = `${100 * x(at) / width}% ${100 * (1 - x(end) / width)}%`;
     const y = f => 167 - f * 1.19;
     const line = (series, stroke, width = 2) =>
       `<polyline points="${series.map(([d, f]) => x(d) + ',' + y(f)).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round"/>`;
     const dot = (d, f, fill, r) => `<circle cx="${x(d)}" cy="${y(f)}" r="${r}" fill="${fill}" stroke="#0c182c" stroke-width="1.25"/>`;
-    function draw() {
-      const n = +time.value;
-      const [day, predicted, actual] = points[n];
+    let selected;
+    function draw(n) {
+      selected = n;
+      const [day, predicted, actual] = visits[n];
       const horizon = Math.round(day - at);
-      syncRange(time, n, '+' + horizon + ' days');
+      syncRange(time, offsets[n], n ? '+' + horizon + ' days' : 'Now');
       toggle.textContent = reveal ? 'Hide observations' : 'Reveal observations';
       toggle.setAttribute('aria-pressed', reveal);
       root.querySelector('.mp-values').innerHTML = `
-        <div>Forecast · ${date(day)}<b>${predicted.toFixed(2)} nMgy</b></div>
-        <div>Observed<b>${reveal ? actual.toFixed(2) + ' nMgy' : '—'}</b></div>`;
+        <div>Forecast · ${date(day)}<b>${n ? predicted.toFixed(2) + ' nMgy' : '—'}</b></div>
+        <div>Observed<b>${!n || reveal ? actual.toFixed(2) + ' nMgy' : '—'}</b></div>`;
       const forecasts = [history[history.length - 1], ...points];
       curve.innerHTML = `
         <defs><linearGradient id="mp-forecast" x2="0" y2="1">
@@ -322,13 +329,24 @@
         ${history.map(([d,f]) => dot(d,f,'white',3.4)).join('')}
         ${line(forecasts, blue, 2.5)}
         <path d="M${x(day)} 5V167" stroke="${blue}" stroke-width="1.6" stroke-opacity=".8"/>
-        ${points.map(([d,f],i) => dot(d,f,blue,i === n ? 6 : 3)).join('')}
+        ${points.map(([d,f],i) => dot(d,f,blue,i + 1 === n ? 6 : 3)).join('')}
         ${reveal ? points.map(([d,,f]) => dot(d,f,'white',3.5)).join('') : ''}
-        <circle cx="${x(day)}" cy="${y(predicted)}" r="10" fill="none" stroke="${blue}" stroke-width="1.3"/>`;
+        <circle cx="${x(day)}" cy="${y(predicted ?? actual)}" r="10" fill="none" stroke="${blue}" stroke-width="1.3"/>`;
     }
-    time.oninput = draw;
-    toggle.onclick = () => { reveal = !reveal; draw(); };
-    function reset() { reveal = false; time.value = 1; draw(); }
+    time.oninput = () => {
+      const target = time.valueAsNumber;
+      draw(offsets.reduce((best, d, i) => Math.abs(d - target) < Math.abs(offsets[best] - target) ? i : best, 0));
+    };
+    time.onkeydown = event => {
+      const last = visits.length - 1;
+      const keys = {ArrowLeft: selected - 1, ArrowDown: selected - 1, ArrowRight: selected + 1,
+        ArrowUp: selected + 1, Home: 0, End: last, PageUp: selected + 2, PageDown: selected - 2};
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      draw(Math.max(0, Math.min(last, keys[event.key])));
+    };
+    toggle.onclick = () => { reveal = !reveal; draw(selected); };
+    function reset() { reveal = false; draw(2); }
     reset();
     return {reset, destroy() {}};
   }
