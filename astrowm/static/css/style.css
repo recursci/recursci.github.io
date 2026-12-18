@@ -44,11 +44,13 @@ button{border:0;background:none;padding:0}
 @keyframes brand-in{from{opacity:.3;transform:translateY(3px)}}
 @media(forced-colors:active){.brand span,h1{background:none;color:CanvasText}}
 .home-link{
- display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
- padding:7px 15px;border:1px solid #86bcf552;border-radius:22px;
- font-size:14px;font-weight:500;color:#acd3ff;background:#83c0ff0a
+ display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap;
+ font:640 20px/1 var(--display);letter-spacing:-.07em;color:#eff5ff
 }
-.home-link:is(:hover,:focus-visible){color:white;border-color:var(--accent);background:#83c0ff1c}
+.home-link svg{flex:none;color:#9fcbed}
+.home-link .sci{color:#81d6ee}
+.home-link .domain{color:#abb8ca;font-weight:450}
+.home-link:is(:hover,:focus-visible) .domain{color:inherit}
 .resources a:hover,.footer a:hover{color:white}
 .progress{height:1px;position:absolute;bottom:-1px;left:0;background:#88bef5;transform-origin:0 0;transform:scaleX(0);width:100%}
 .hero{position:relative;overflow:hidden;isolation:isolate}
@@ -151,7 +153,6 @@ h2 span{color:#83baff;font-size:.92em;font-weight:400;font-variant-numeric:tabul
 }
 @media(max-width:860px){
  :root{--bar:60px;--radius:14px}
- .home-link{min-height:40px;padding-inline:12px}
  .chapters button{flex-direction:column;font-size:14px}
  .stats a{font-size:14px}
 }
