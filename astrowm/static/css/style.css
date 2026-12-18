@@ -35,7 +35,7 @@ button{border:0;background:none;padding:0}
  -webkit-mask-image:var(--feather);mask-image:var(--feather)
 }
 @media(forced-colors:active){.nav{background:Canvas}.nav::before{display:none}}
-.nav-inner,.project-home,.buttons,.resources,.footer,.btn{display:flex;align-items:center}
+.nav-inner,.project-home,.buttons,.resources,.btn{display:flex;align-items:center}
 .nav-inner{height:var(--bar);width:min(1440px,100% - 2 * var(--nav-gutter));justify-content:space-between;font:28px var(--display)}
 .brand{font-weight:600;letter-spacing:-.05em;line-height:44px;color:#f2f5f8}
 .brand .sci{color:#67d4fa}
@@ -141,8 +141,9 @@ h2 span{color:#83baff;font:400 .72em/1 var(--mono);letter-spacing:-.055em;font-v
  color:#b9c9dd;font-size:16px;line-height:1.75;
  text-align:justify;text-align-last:start;hyphens:auto
 }
+.footer,.footer-project{display:flex;align-items:baseline}
 .footer{justify-content:space-between;gap:16px 40px;flex-wrap:wrap;border-top:1px solid var(--line);padding:20px 0 36px;color:#bdcad8;font-size:15px}
-.footer-project,.footer-links,.footer-links a{display:flex;align-items:center}
+.footer-links,.footer-links a{display:flex;align-items:center}
 .footer-project{gap:12px;letter-spacing:-.025em}
 .footer-project a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:20px;letter-spacing:-.05em;color:var(--fg)}
 .footer-divider{color:#8292a4}
