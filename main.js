@@ -1677,12 +1677,12 @@
       const f = p[2]/(p[2]-q[2]);
       return mix(p,1-f,q,f);
     }
-    function visibleEdge(points) {
+    function visibleEdge(points,front=true) {
       const edge = [];
       for (let i=0;i<points.length;i++) {
         const p = points[i], prev = points[i-1];
         if (i && (p[2]>=0) !== (prev[2]>=0)) edge.push(horizon(prev,p));
-        if (p[2]>=0) edge.push(p);
+        if ((p[2]>=0)===front) edge.push(p);
       }
       return edge;
     }
@@ -1692,8 +1692,7 @@
       edge.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
       c.strokeStyle = color; c.lineWidth = width; c.stroke();
     }
-    function drawSurvey(c,t,phase) {
-      const head = detectorRow(phase,0);
+    function drawSurvey(c,t,phase,head) {
       const index = Math.floor(t/rowTime);
       const remainder = t-index*rowTime;
       const oldest = phase-rowCount*rowTime*TAU/period;
@@ -1725,32 +1724,37 @@
         newer = older;
       }
       c.restore();
+    }
 
-      const edge = visibleEdge(head);
-      if (edge.length<2 || sin(phase)<=0) return;
+    function drawScanLight(c,t,phase,head,front) {
       const tip = mul(mix(A,cos(phase),B,sin(phase)),orbit-8.25);
+      if ((tip[2]>=0)!==front && head.every(p=>(p[2]>=0)!==front)) return;
       const mid = head[columns/2];
+      // A ray can straddle the limb even when its ground point is out of
+      // view. Split the whole fan in depth, including its edges at the lens.
+      function fan(rim,fill) {
+        const polygon = visibleEdge([tip,...rim,tip],front);
+        if (polygon.length>=3) face(c,polygon,fill);
+      }
       c.save();
-      c.globalAlpha = smooth(clamp(sin(phase)*4));
       // Keep the air almost clear. One moving bundle of light meets the
       // detector line, with the highest contrast at the point of contact.
       const light = gradient(c,tip,mid,['#92eeff1c','#58cfff0a','#69f6d82e']);
-      face(c,[tip,...edge],light);
+      fan(head,light);
       const beam = .5+.47*sin(t*3.5+.36);
       const offset = beam*columns, j = Math.floor(offset);
       const hit = mix(head[j],1-(offset-j),head[j+1],offset-j);
-      if (hit[2]>=0) {
-        const left = head[Math.max(0,j-1)], right = head[Math.min(columns,j+2)];
-        const bundle = visibleEdge([mix(hit,.46,left,.54),hit,mix(hit,.46,right,.54)]);
-        face(c,[tip,...bundle],gradient(c,tip,hit,['#b6fff141','#69e6ff29','#84ffe477']));
-        const core = gradient(c,tip,hit,['#c1fff19e','#b4f9ff56','#b4ffe9ce']);
-        line(c,tip,hit,core,.53);
-      }
+      const left = head[Math.max(0,j-1)], right = head[Math.min(columns,j+2)];
+      const bundle = [mix(hit,.46,left,.54),hit,mix(hit,.46,right,.54)];
+      fan(bundle,gradient(c,tip,hit,['#b6fff141','#69e6ff29','#84ffe477']));
+      const core = gradient(c,tip,hit,['#c1fff19e','#b4f9ff56','#b4ffe9ce']);
+      strokeEdge(c,visibleEdge([tip,hit],front),core,.53);
+      const edge = visibleEdge(head,front);
       strokeEdge(c,edge,'#073d558a',1.45);
       c.globalCompositeOperation = 'lighter';
       strokeEdge(c,edge,'#32e8ca38',2.6);
       strokeEdge(c,edge,'#91ffeac9',.64);
-      if (hit[2]>=0) {
+      if ((hit[2]>=0)===front) {
         glow(c,hit[0],hit[1],3.4,'#56ffe2',.8);
         point(c,hit[0],hit[1],.67,'#e9fff6');
       }
@@ -1854,7 +1858,9 @@
     }
     return function pass(c,t,front) {
       const phase = 2.18 + t*TAU/period;
-      if (front) drawSurvey(c,t,phase);
+      const head = detectorRow(phase,0);
+      if (front) drawSurvey(c,t,phase,head);
+      drawScanLight(c,t,phase,head,front);
       path(c,front,phase);
       if ((sin(phase)>=0) === front) satellite(c,phase);
     };
