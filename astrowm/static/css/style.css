@@ -8,17 +8,17 @@
  font:400 16px/1.5 var(--display);
  background:var(--bg); color:var(--fg);
  -webkit-font-smoothing:antialiased;
- scroll-behavior:smooth; scroll-padding-top:calc(var(--bar) + 26px);
+ scroll-padding-top:calc(var(--bar) + 26px);
 }
 *,*::before,*::after{box-sizing:border-box}
 body,h1,h2,h3,p,figure,ul{margin:0}
 body{isolation:isolate}
 a{color:inherit;text-decoration:none}
-a,button{touch-action:manipulation;transition:color .2s,background-color .2s,border-color .2s,transform .2s}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,border-color .2s,transform .2s}
 button,input,select{font:inherit;color:inherit;cursor:pointer}
 button{border:0;background:none;padding:0}
 :focus-visible{outline:2px solid #90d2ff;outline-offset:4px}
-html:has(:focus-visible){scroll-behavior:auto}
+:is(main,section,.sources):target:focus{outline:none}
 ::selection{background:#3d75b6;color:white}
 [hidden]{display:none!important}
 .shell{width:min(1200px,100% - var(--gutter)*2);margin-inline:auto}
@@ -35,29 +35,20 @@ html:has(:focus-visible){scroll-behavior:auto}
  -webkit-mask-image:var(--feather);mask-image:var(--feather)
 }
 @media(forced-colors:active){.nav{background:Canvas}.nav::before{display:none}}
-.nav-inner,.project-identity,.nav__links,.buttons,.resources,.footer,.btn{display:flex;align-items:center}
-.nav-inner{height:var(--bar);width:min(1440px,100% - 2 * var(--nav-gutter));justify-content:space-between;font-family:var(--display)}
-.project-identity{gap:14px;white-space:nowrap}
-.brand{font-size:28px;font-weight:600;letter-spacing:-.05em;line-height:44px;color:#f2f5f8}
+.nav-inner,.project-home,.buttons,.resources,.footer,.btn{display:flex;align-items:center}
+.nav-inner{height:var(--bar);width:min(1440px,100% - 2 * var(--nav-gutter));justify-content:space-between;font:28px var(--display)}
+.brand{font-weight:600;letter-spacing:-.05em;line-height:44px;color:#f2f5f8}
 .brand .sci{color:#67d4fa}
 .brand .domain{color:#a7b3c0;font-weight:500}
 .brand:is(:hover,:focus-visible) .domain{color:inherit}
-.project-divider{color:#708092;font-size:20px}
-.project-crumb,.nav__links a{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:500}
-.project-crumb{color:#c0cbd8;letter-spacing:-.02em}
-.nav__links{gap:clamp(38px,4.4vw,76px)}
-.nav__links a{position:relative;letter-spacing:-.01em;color:#dce2ea}
-.nav__links a::after{
- content:"";position:absolute;inset:auto 0 5px;height:1px;background:currentColor;
- transform-origin:left;transform:scaleX(0);transition:transform .18s ease
+.project-home{min-height:44px}
+.astrowm-wordmark{
+ font-family:var(--display);font-weight:600;letter-spacing:-.056em;line-height:.99;padding:0 .09em .08em 0;
+ background:linear-gradient(155deg,#fff 21%,#d8e9ff 50%,#87bdff 74%,#6190f2);
+ background-clip:text;-webkit-background-clip:text;color:transparent
 }
-.project-crumb:is(:hover,:focus-visible),.nav__links a:is(:hover,:focus-visible,[aria-current]){color:#a3e5fa}
-.nav__links a:is(:hover,:focus-visible,[aria-current])::after{transform:scaleX(1)}
-.nav__toggle,.nav__links .nav__home{display:none}
-h1{background:linear-gradient(155deg,#fff 21%,#d8e9ff 50%,#87bdff 74%,#6190f2);background-clip:text;-webkit-background-clip:text;color:transparent}
-@media(forced-colors:active){h1{background:none;color:CanvasText}}
+@media(forced-colors:active){.astrowm-wordmark{background:none;color:CanvasText}.project-home .astrowm-wordmark{color:LinkText}}
 .resources a:hover,.footer a:hover{color:white}
-.progress{height:1px;position:absolute;bottom:-1px;left:0;background:#88bef5;transform-origin:0 0;transform:scaleX(0);width:100%}
 .hero{position:relative;overflow:hidden;isolation:isolate}
 .hero:before{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(to bottom,transparent 46%,var(--bg)),linear-gradient(to right,#050912a1 12%,transparent 78%),url(../media/sky.jpg) center/cover;opacity:.72;z-index:-3;mask-image:linear-gradient(black 80%,transparent)}
 .hero-content{position:relative;min-height:clamp(630px,82svh,890px);padding:calc(var(--bar) + 56px) 0 56px;display:flex;align-items:flex-start;flex-direction:column;justify-content:center}
@@ -72,8 +63,9 @@ h1{background:linear-gradient(155deg,#fff 21%,#d8e9ff 50%,#87bdff 74%,#6190f2);b
 @keyframes signal{50%{transform:scale(1.24);opacity:.4}}
 .beacon span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:12px/1.25 var(--mono);white-space:nowrap;text-shadow:0 1px 5px #02050b,0 0 16px black;padding:6px 9px;color:#e1ebfc;background:#040c19a8;border-radius:4px}
 .beacon:hover span{background:#d3e9ff;color:#081323;text-shadow:none}
-h1,h2{font-family:var(--display);font-weight:500;text-wrap:balance}
-h1{font-weight:600;font-size:clamp(80px,9.6vw,140px);line-height:.99;letter-spacing:-.056em;padding:0 .09em .08em 0;margin-left:-.045em}
+h1,h2{text-wrap:balance}
+h1{font-size:clamp(80px,9.6vw,140px);margin-left:-.045em}
+h2{font-family:var(--display);font-weight:500}
 .control-glyph{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .buttons{gap:27px;margin:36px 0 16px}
 .main-cta{white-space:nowrap;min-height:48px;padding:0 23px;gap:9px;border-radius:26px;background:#f1f7ff;color:#071424;font-size:15px;font-weight:600}
@@ -161,7 +153,6 @@ h2 span{color:#83baff;font:400 .72em/1 var(--mono);letter-spacing:-.055em;font-v
 .footer-links a span{color:#a3e5fa}
 .footer-links a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
 @media(max-width:1100px){:root{--nav-gutter:5vw}}
-@media(max-width:1023px){.nav__links{gap:32px}}
 @media(max-width:1020px){
  :root{--gutter:4.6vw}
  .universe{left:84%;width:69vw;mask-image:linear-gradient(90deg,transparent 12%,black 44%)}
@@ -174,37 +165,9 @@ h2 span{color:#83baff;font:400 .72em/1 var(--mono);letter-spacing:-.055em;font-v
  .chapters button{flex-direction:column;font-size:14px}
  .stats a{font-size:14px}
 }
-@media(min-width:641px) and (max-width:760px){
- .nav__links{gap:clamp(16px,calc(8vw - 35px),24px)}
-}
 @media(max-width:640px){
  :root{--bar:68px;--nav-gutter:6vw}
- .project-identity{gap:11px}
- .brand{font-size:25px}
- .project-divider{font-size:19px}
- .project-crumb{font-size:15px}
- .nav__toggle{display:grid;width:44px;height:44px;justify-items:end;align-content:center;gap:6px}
- .nav__toggle span{width:24px;height:1.5px;background:currentColor;transition:transform .24s}
- .open .nav__toggle span:first-child{transform:translateY(3.75px) rotate(45deg)}
- .open .nav__toggle span:last-child{transform:translateY(-3.75px) rotate(-45deg)}
- .nav__links{
-  position:absolute;inset:100% 0 auto;display:grid;grid-template-columns:repeat(4,auto);
-  justify-content:space-between;gap:0;padding-inline:var(--nav-gutter);
-  background:var(--bg);border-bottom:1px solid var(--line)
- }
- .nav__links a{font-size:14px}
- /* Until the menu has a working toggle, keep the four section anchors visible. */
- :root:has(.nav__toggle[hidden]){scroll-padding-top:calc(var(--bar) + 60px)}
- .nav__toggle:not([hidden]) + .nav__links{display:none}
- .nav.open{background:var(--bg)}
- .nav.open::before{display:none}
- .nav.open .nav__links{
-  display:grid;grid-template-columns:minmax(0,1fr);padding-block:8px max(28px,env(safe-area-inset-bottom));
-  max-height:calc(100svh - var(--bar));overflow-y:auto;overscroll-behavior:contain;
-  background:rgb(4 9 17 / 92%);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)
- }
- .nav.open .nav__links a{min-height:64px;font-size:25px;border-top:1px solid rgb(255 255 255 / 12%)}
- .nav.open .nav__links .nav__home{display:flex;gap:10px;font-size:15px;min-height:52px;color:#bdc7d3}
+ .nav-inner{font-size:25px}
 }
 @media(max-height:600px) and (orientation:landscape) and (min-width:701px),
       (max-height:539px) and (orientation:landscape){
@@ -213,7 +176,8 @@ h2 span{color:#83baff;font:400 .72em/1 var(--mono);letter-spacing:-.055em;font-v
 @media(max-height:375px) and (orientation:landscape){:root{--bar:54px}}
 @media(max-width:760px){
  .hero-content{padding:calc(var(--bar) + 44px) 0 14px;min-height:auto;align-items:center}
- h1{font-size:clamp(58px,17vw,102px);margin:0;padding-inline:.06em}
+ h1{font-size:clamp(58px,17vw,102px);margin:0}
+ .astrowm-wordmark{padding-inline:.06em}
  .hero-sky{position:relative;width:100%;height:clamp(214px,69vw,398px);margin:2px 0}
  .universe{width:min(116vw,690px);top:50%;left:50%;mask-image:none}
  .beacon{top:41%;left:69%}

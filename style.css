@@ -20,7 +20,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: var(--nav); }
+html { scroll-padding-top: var(--nav); }
 body, h1, h2, h3, p, ul { margin: 0; }
 body {
   /* One continuous field of small stars behind every section. */
@@ -34,9 +34,7 @@ button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer
 canvas { display: block; min-width: 0; }
 svg { flex-shrink: 0; }
 :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 5px; }
-main:focus-visible { outline-offset: -3px; }
-/* Keep Tab navigation in step with its focus ring, even during a long jump. */
-html:has(:focus-visible) { scroll-behavior: auto; }
+:is(main, section, footer):target:focus { outline: none; }
 ::selection { background: var(--p-accent); color: var(--p-bg); }
 .wrap { width: min(100% - 2 * var(--gut), 1440px); margin-inline: auto; }
 .mono { font: 400 13px/1.45 var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -90,32 +88,15 @@ body::before {
 .sci { color: var(--sci); }
 .brand .domain { color: #a7b3c0; font-weight: 500; }
 .nav__toggle { display: none; }
-.nav__links { position: relative; gap: clamp(38px, 4.4vw, 76px); }
-@media (min-width: 641px) {
-  .nav__links::after {
-    content: ""; position: absolute; bottom: 5px; left: 0; width: 100px; height: 1px;
-    pointer-events: none; background: var(--p-accent); transform-origin: left;
-    transform: translateX(var(--marker-x, 0px)) scaleX(var(--marker-scale, 0));
-    transition: transform .16s ease-out;
-  }
-}
+.nav__links { gap: clamp(38px, 4.4vw, 76px); }
 .nav__links a {
   display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
-  min-height: 44px; position: relative; transition: color .22s ease;
-}
-.nav__links a {
+  min-height: 44px;
   font-size: 17px; font-weight: 500; letter-spacing: -.01em; color: #dce2ea;
-  color: color-mix(in srgb, var(--p-accent) calc(var(--presence, 0) * 100%), #dce2ea);
 }
-.nav__links a::after {
-  position: absolute; content: ""; bottom: 5px; left: 0; width: 100%; height: 1px;
-  background: var(--p-accent); transform-origin: left;
-  transform: scaleX(0);
-  transition: transform .18s var(--ease);
+@media (hover: hover) {
+  .nav__links a:hover { color: var(--p-accent); }
 }
-.nav__links a:is(:hover, :focus-visible) { color: var(--p-accent); }
-.nav__links a:not([aria-current]):is(:hover, :focus-visible)::after,
-.nav.open a[aria-current]::after { transform: scaleX(1); }
 
 /* One screen for the hero. The stars behind the copy are dimmed in main.js. */
 .hero { position: relative; isolation: isolate; overflow: hidden; }
@@ -669,27 +650,9 @@ body:has(#motion.paused) .astro-spiral,
       animation-range: cover 40% exit 90%;
     }
   }
-  html.jumping { scroll-behavior: auto; }
-  .jumping .nav { view-transition-name: site-header; }
-  ::view-transition-group(site-header) { animation-duration: .32s; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .card:hover, .card:hover .motif, button:active { transform: none; }
   #motion { display: none; }
-}
-
-/* Page transitions */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  @keyframes page-out { to { opacity: 0; } }
-  @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
-  ::view-transition-group(root) { animation-duration: .48s; }
-  ::view-transition-old(root), ::view-transition-new(root) {
-    animation-timing-function: cubic-bezier(.35, 0, .2, 1);
-    mix-blend-mode: plus-lighter;
-  }
-  ::view-transition-old(root) { animation-name: page-out; }
-  ::view-transition-new(root) { animation-name: page-in; }
 }

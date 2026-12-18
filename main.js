@@ -22,9 +22,6 @@
   const nav = $('.nav');
   const menu = $('.nav__toggle');
   const motion = $('#motion');
-  const linkRow = $('.nav__links');
-  const links = all('.nav__links a');
-  const sections = links.map(link => $(link.hash));
   const clamp = value => Math.min(1, Math.max(0, value));
   const smooth = u => u * u * (3 - 2 * u);
 
@@ -48,41 +45,6 @@
     if (e.relatedTarget && !nav.contains(e.relatedTarget)) setMenu(false);
   });
   compact.addEventListener('change', () => setMenu(false));
-
-  function updateNav() {
-    // Hand off the accent and underline as adjacent sections share the
-    // viewport. A short final section must still reach full emphasis.
-    const bottom = document.documentElement.scrollHeight - innerHeight;
-    let current = -1;
-    const progress = sections.map((section, i) => {
-      const top = section.getBoundingClientRect().top + scrollY;
-      const end = Math.min(bottom, top - innerHeight * .08);
-      const start = Math.min(end - innerHeight * .18, top - innerHeight * .60);
-      const t = clamp((scrollY - start) / (end - start));
-      if (t >= .5) current = i;
-      return reduced.matches ? Math.round(t) : smooth(t);
-    });
-    const weights = progress.map((p, i) => p - (progress[i + 1] || 0));
-    if (!compact.matches) {
-      let x = 0, width = 0;
-      links.forEach((link, i) => {
-        x += weights[i] * link.offsetLeft;
-        width += weights[i] * link.offsetWidth;
-      });
-      linkRow.style.setProperty('--marker-x', x.toFixed(2) + 'px');
-      linkRow.style.setProperty('--marker-scale', (width / 100).toFixed(4));
-    }
-    links.forEach((link, i) => {
-      link.style.setProperty('--presence', weights[i].toFixed(3));
-      if (i === current) {
-        if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
-      } else link.removeAttribute('aria-current');
-    });
-  }
-  reduced.addEventListener('change', updateNav);
-  window.addEventListener('hashchange', updateNav);
-  window.addEventListener('scroll', updateNav, { passive: true });
-  updateNav();
 
   // Older browsers get a single entrance instead of a scroll-linked reveal.
   if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry 0% cover 24%)') &&
@@ -3063,14 +3025,12 @@
     });
     galleryDust.refresh();
     astroSky.refresh();
-    updateNav();
   }
   resize();
   syncMotion();
   // Font metrics can change after the initial layout. Keep figures off the headline.
   document.fonts?.ready.then(() => {
     alignWordmark();
-    updateNav();
     releaseChart();
     layoutSky(field.w, field.h);
     Object.assign(current, place(current.chart, current.x, current.y, false));
@@ -3201,7 +3161,7 @@
       // A small dead band prevents flicker when the trackpad changes direction.
       const index = destination ?? (current >= 0 && Math.abs(p-.5) < .035 ? current : Math.round(p));
       if (index === current) return;
-      gallery.classList.toggle('can-dissolve', current >= 0 && galleryInView && !jumping);
+      gallery.classList.toggle('can-dissolve', current >= 0 && galleryInView);
       current = index;
       count.firstElementChild.textContent = '0' + (index + 1);
       slides.forEach((slide, i) => {
@@ -3314,40 +3274,8 @@
     window.addEventListener('pageshow', schedule);
     reduced.addEventListener('change', schedule);
     render();
-    return () => {
-      settle = null;
-      if (frame) cancelAnimationFrame(frame);
-      render();
-    };
   }
-  let jumping = null;
-  const syncGallery = installGallery();
-
-  // A direct navigation click should not play every section along the way.
-  // Leave scrolling, history traversal, modified clicks and the skip link native.
-  if (document.startViewTransition) {
-    for (const link of [...links, $('.brand'), $('.signature')]) {
-      link.addEventListener('click', e => {
-        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
-            reduced.matches || paused) return;
-        e.preventDefault();
-        setMenu(false);
-        document.documentElement.classList.add('jumping');
-        const transition = document.startViewTransition(() => {
-          if (location.hash !== link.hash) location.hash = link.hash;
-          $(link.hash).scrollIntoView({ behavior: 'instant' });
-          syncGallery();
-          updateNav();
-        });
-        jumping = transition;
-        transition.finished.finally(() => {
-          if (jumping !== transition) return;
-          jumping = null;
-          document.documentElement.classList.remove('jumping');
-        });
-      });
-    }
-  }
+  installGallery();
 
 })();
 

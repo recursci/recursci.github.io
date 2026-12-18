@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Instrument+Sans:wght@400..600&amp;display=swap" rel="stylesheet">
 <!-- A transparent tab prevents browsers from borrowing a site-wide favicon. -->
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAEklEQVR4nGNgGAWjYBSMAggAAAQQAAFVN1rQAAAAAElFTkSuQmCC">
-<link rel="stylesheet" href="static/css/style.css?v=18.0">
+<link rel="stylesheet" href="static/css/style.css?v=18.1">
 <link rel="stylesheet" href="static/css/explorer.css?v=14.0">
 <link rel="stylesheet" href="static/css/architecture.css?v=11.0">
 <link rel="stylesheet" href="static/css/model-panels.css?v=12.0">
@@ -25,34 +25,15 @@
 <a class="skip" href="#film">Skip to content</a>
 <canvas id="sky" aria-hidden="true"></canvas>
 <header class="nav">
- <div class="shell nav-inner">
-  <div class="project-identity">
-   <a class="brand" href="https://www.recursci.com/" aria-label="recursci.com homepage">recur<span class="sci">sci</span><span class="domain">.com</span></a>
-   <span class="project-divider" aria-hidden="true">/</span>
-   <a class="project-crumb" href="#top">AstroWM</a>
-  </div>
-  <button class="nav__toggle" type="button" aria-label="Project navigation" aria-expanded="false" aria-controls="project-navigation" hidden>
-   <span></span><span></span>
-  </button>
-  <nav class="nav__links" id="project-navigation" aria-label="Project sections">
-   <a href="#film">Film</a>
-   <a href="#explorer">Explorer</a>
-   <a href="#benchmark">Benchmark</a>
-   <a href="#citation">Citation</a>
-   <a class="nav__home" href="https://www.recursci.com/">
-    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
-     <path d="M2.5 8.5 10 2.5l7.5 6v8.75H12V12H8v5.25H2.5z"/>
-    </svg>
-    RecurSci home
-   </a>
-  </nav>
- </div>
- <div class="progress" aria-hidden="true"></div>
+ <nav class="shell nav-inner" aria-label="Site navigation">
+  <a class="brand" href="https://www.recursci.com/" aria-label="recursci.com homepage">recur<span class="sci">sci</span><span class="domain">.com</span></a>
+  <a class="project-home" href="#top" aria-label="AstroWM project home"><span class="astrowm-wordmark">AstroWM</span></a>
+ </nav>
 </header>
 <main id="top">
  <section class="hero" aria-labelledby="hero-title">
   <div class="shell hero-content">
-    <h1 id="hero-title">AstroWM</h1>
+    <h1 class="astrowm-wordmark" id="hero-title">AstroWM</h1>
     <div class="credits">
       <p class="authors">
         <span class="author-row">
@@ -242,7 +223,7 @@
   <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
  </nav>
 </footer>
-<script src="static/js/main.js?v=20.0"></script>
+<script src="static/js/main.js?v=20.1"></script>
 <script src="static/js/supernovae.js?v=8.0"></script>
 <script src="static/js/explorer.js?v=11.0"></script>
 <script src="static/js/model-panels.js?v=12.0"></script>
