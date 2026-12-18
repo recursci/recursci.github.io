@@ -26,7 +26,7 @@ button{border:0;background:none;padding:0}
 .skip{position:fixed;inset:10px auto auto 10px;z-index:200;transform:translateY(-150%);background:white;color:black;padding:12px}
 .skip:focus{transform:none}
 .nav{position:fixed;z-index:80;inset:0 0 auto}
-/* Match the soft edge of the RecurSci header without fading the navigation itself. */
+/* Match the soft edge of the recursci.com header without fading the navigation itself. */
 .nav::before{
  content:"";position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none;
  height:calc(var(--bar) + 40px);background:#050912f7;
@@ -145,10 +145,9 @@ h2 span{color:#83baff;font:400 .72em/1 var(--mono);letter-spacing:-.055em;font-v
 .footer-project,.footer-links,.footer-links a{display:flex;align-items:center}
 .footer-project{gap:12px;letter-spacing:-.025em}
 .footer-project a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:20px;letter-spacing:-.05em;color:var(--fg)}
-.footer-project a span{color:#67d4fa}
 .footer-divider{color:#8292a4}
 .footer-project small{margin-left:4px;font:12px/1.4 var(--mono);color:#a2b1c3}
-.footer-links{gap:26px}
+.footer-links{margin-inline-start:auto}
 .footer-links a{gap:6px;min-height:44px}
 .footer-links a span{color:#a3e5fa}
 .footer-links a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}

@@ -1,4 +1,4 @@
-/* recursci — edit text in index.html and interface colors in style.css.
+/* recursci.com — edit text in index.html and interface colors in style.css.
    Adjust the starfield and orbit counts independently. Time is illustrative. */
 (() => {
   'use strict';
@@ -3070,6 +3070,7 @@
       atlas.decoding = 'async';
       atlas.onload = () => {
         const surfaces = document.createDocumentFragment();
+        const wordmarkWidth = link.querySelector('svg').viewBox.baseVal.width;
         let index = 0;
         for (const part of parts) {
           const faces = [];
@@ -3081,8 +3082,8 @@
             face.setAttribute('aria-hidden', 'true');
             face.width = width;
             face.height = atlas.naturalHeight;
-            face.style.width = width * 100 / 3294 + '%';
-            face.style.left = left * 100 / 3294 + '%';
+            face.style.width = width * 100 / wordmarkWidth + '%';
+            face.style.left = left * 100 / wordmarkWidth + '%';
             const ctx = face.getContext('2d');
             if (!ctx) return;
             ctx.drawImage(atlas, x, 0, width, face.height, 0, 0, width, face.height);

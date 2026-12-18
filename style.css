@@ -1,4 +1,4 @@
-/* RecurSci V3.1. Edit the text in index.html. Set the palette here.
+/* recursci.com V3.1. Edit the text in index.html. Set the palette here.
    Keep the two canvas colors (--p-accent, --warm) in six-digit hex. */
 :root {
   color-scheme: dark;
@@ -86,7 +86,7 @@ body::before {
   line-height: 44px; font-weight: 600; letter-spacing: -.05em;
 }
 .sci { color: var(--sci); }
-.brand .domain { color: #a7b3c0; font-weight: 500; }
+.domain { color: #a7b3c0; font-weight: 500; }
 .nav__toggle { display: none; }
 .nav__links { gap: clamp(38px, 4.4vw, 76px); }
 .nav__links a {
@@ -118,7 +118,7 @@ body::before {
 }
 .hero-text { width: max-content; max-width: 100%; }
 h1 {
-  width: max-content; font-size: min(13vw, 210px); margin-left: -.055em;
+  width: max-content; font-size: min(7.9vw, 128px); margin-left: -.055em;
   line-height: .96; letter-spacing: -.059em; white-space: nowrap;
 }
 .hero__lead {
@@ -504,14 +504,14 @@ body:has(#motion.paused) .astro-spiral,
   .footer-rights { margin-top: 26px; }
 }
 
-/* The footer stays flat until a mouse enters a word. These two
-   percentages adjust the resting white and blue independently. */
+/* The footer stays flat until a mouse enters a word. */
 .signature {
   position: relative; display: block; width: 100%; isolation: isolate;
 }
 .signature svg { display: block; width: 100%; height: auto; overflow: visible; }
 .letter { fill: rgb(242 245 248 / 29%); }
-.letter.ink-blue { fill: rgb(103 212 250 / 44%); }
+.letter.ink-blue { fill: var(--sci); }
+.signature-domain { fill: #a7b3c0; fill-opacity: .42; }
 
 /* Each transparent SVG target spans one whole word, including the gaps.
    The dot and the stem of i share a single cast. */
@@ -558,7 +558,7 @@ body:has(#motion.paused) .astro-spiral,
   .sky { --horizon: linear-gradient(black 83%, rgb(0 0 0 / 80%) 90%, transparent 100%); }
   .hero .wrap { align-items: start; padding: max(14svh, 96px) 0 46svh; }
   .hero-text { width: 100%; }
-  h1 { font-size: min(19vw, 152px); }
+  h1 { font-size: min(11.6vw, 93px); }
   .hero__lead { max-width: min(100%, 600px); font-size: clamp(19px, 3vw, 24px); margin-top: 20px; }
   .hero-foot { bottom: max(2.4svh, 14px); }
 }
@@ -585,7 +585,7 @@ body:has(#motion.paused) .astro-spiral,
     max-height: calc(100svh - var(--nav)); overflow-y: auto;
   }
   .open .nav__links a { min-height: 64px; font-size: 25px; border-top: 1px solid var(--hairline); }
-  h1 { font-size: 25.8vw; }
+  h1 { font-size: 15.6vw; }
   .hero__lead { max-width: 100%; font-size: 6.1vw; }
   .sky-controls { gap: 8px; }
   h2 { font-size: clamp(42px, 11vw, 52px); }
@@ -605,7 +605,7 @@ body:has(#motion.paused) .astro-spiral,
   :root { --nav: 62px; }
   .hero .wrap { align-items: center; padding-block: 66px 60px; }
   .hero-foot { bottom: 6px; }
-  h1 { font-size: min(18svh, 13vw); }
+  h1 { font-size: min(11svh, 7.9vw); }
   .hero__lead { margin-top: 12px; font-size: 16px; max-width: 45vw; }
 }
 @media (max-height: 375px) and (orientation: landscape) {
