@@ -245,7 +245,6 @@ const TASKS = {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const film = $('#film');
   const mosaic = $('.mosaic'), wall = $('.wall');
   const peakWallScale = 6.2;
   function updateWall() {
@@ -260,17 +259,45 @@ const TASKS = {
     wall.style.setProperty('--zoom', 1 / visibleSpan);
   }
 
-  const progress = $('.progress'), brand = $('.brand');
-  let pending = false, shortBrand;
+  const header = $('header.nav');
+  const menu = $('.nav__toggle');
+  const progress = $('.progress');
+  const chaptersNav = $$('#project-navigation a[href^="#"]').map(link => ({
+    link, section: document.getElementById(link.hash.slice(1))
+  }));
+  function setMenu(open) {
+    header.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.hidden = false;
+  menu.addEventListener('click', () => setMenu(!header.classList.contains('open')));
+  document.addEventListener('click', event => {
+    if (!header.contains(event.target) || event.target.closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && header.classList.contains('open')) {
+      setMenu(false);
+      menu.focus();
+    }
+  });
+  header.addEventListener('focusout', event => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
+  });
+  matchMedia('(max-width: 640px)').addEventListener('change', () => setMenu(false));
+  addEventListener('hashchange', () => setMenu(false));
+  addEventListener('pageshow', () => setMenu(false));
+
+  let pending = false;
   function update() {
     pending = false;
     const height = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = 'scaleX(' + Math.max(0, Math.min(1, scrollY / (height || 1))) + ')';
-    const short = innerWidth <= 420 || (scrollY > 0 && film.getBoundingClientRect().top < innerHeight * .36);
-    if (short !== shortBrand) {
-      shortBrand = short;
-      brand.classList.toggle('is-short', short);
-      brand.setAttribute('aria-label', (short ? 'AstroWM' : 'Astronomical World Model') + ' home');
+    const readingLine = Math.max(header.offsetHeight + 30, innerHeight * .25);
+    for (const {link, section} of chaptersNav) {
+      const bounds = section.getBoundingClientRect();
+      const current = bounds.top <= readingLine && bounds.bottom >= readingLine;
+      if (current && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
+      else if (!current && link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
     }
     updateWall();
   }
@@ -307,7 +334,9 @@ const TASKS = {
     pendingTime = Number(chapter.dataset.time);
     seek();
     play();
-    if (player.getBoundingClientRect().top < 60) player.scrollIntoView({block:'center'});
+    if (player.getBoundingClientRect().top < header.getBoundingClientRect().bottom) {
+      player.scrollIntoView({block:'center'});
+    }
   });
   player.addEventListener('timeupdate', () => {
     const t = player.currentTime;

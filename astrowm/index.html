@@ -9,9 +9,12 @@
 <meta property="og:description" content="An astronomical world model that forecasts when a transient will peak, how long it stays detectable, and how its color evolves.">
 <meta property="og:image" content="static/media/film.jpg?v=11">
 <meta name="theme-color" content="#050912">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Instrument+Sans:wght@400..600&amp;display=swap" rel="stylesheet">
 <!-- A transparent tab prevents browsers from borrowing a site-wide favicon. -->
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAEklEQVR4nGNgGAWjYBSMAggAAAQQAAFVN1rQAAAAAElFTkSuQmCC">
-<link rel="stylesheet" href="static/css/style.css?v=17.3">
+<link rel="stylesheet" href="static/css/style.css?v=18.0">
 <link rel="stylesheet" href="static/css/explorer.css?v=14.0">
 <link rel="stylesheet" href="static/css/architecture.css?v=11.0">
 <link rel="stylesheet" href="static/css/model-panels.css?v=12.0">
@@ -23,16 +26,26 @@
 <canvas id="sky" aria-hidden="true"></canvas>
 <header class="nav">
  <div class="shell nav-inner">
-  <a class="brand" href="#top" aria-label="Astronomical World Model home">
-   <span class="brand-full">Astronomical World Model</span>
-   <span class="brand-short">AstroWM</span>
-  </a>
-  <a class="home-link" href="https://www.recursci.com/" aria-label="recursci.com homepage">
-   <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
-    <path d="M2.5 8.5 10 2.5l7.5 6v8.75H12V12H8v5.25H2.5z"/>
-   </svg>
-   <span>recur<span class="sci">sci</span><span class="domain">.com</span></span>
-  </a>
+  <div class="project-identity">
+   <a class="brand" href="https://www.recursci.com/" aria-label="recursci.com homepage">recur<span class="sci">sci</span><span class="domain">.com</span></a>
+   <span class="project-divider" aria-hidden="true">/</span>
+   <a class="project-crumb" href="#top">AstroWM</a>
+  </div>
+  <button class="nav__toggle" type="button" aria-label="Project navigation" aria-expanded="false" aria-controls="project-navigation" hidden>
+   <span></span><span></span>
+  </button>
+  <nav class="nav__links" id="project-navigation" aria-label="Project sections">
+   <a href="#film">Film</a>
+   <a href="#explorer">Explorer</a>
+   <a href="#benchmark">Benchmark</a>
+   <a href="#citation">Citation</a>
+   <a class="nav__home" href="https://www.recursci.com/">
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+     <path d="M2.5 8.5 10 2.5l7.5 6v8.75H12V12H8v5.25H2.5z"/>
+    </svg>
+    RecurSci home
+   </a>
+  </nav>
  </div>
  <div class="progress" aria-hidden="true"></div>
 </header>
@@ -67,7 +80,7 @@
     </div>
     <div class="buttons">
       <a class="btn main-cta" href="#film"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M5 4v16l14-8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Watch the video</a>
-      <a class="btn" href="#explorer">Explore the sky <span aria-hidden="true">↓</span></a>
+      <a class="explore-link" href="#explorer"><span>Explore the sky</span><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v11m-4.5-4.5L8 13l4.5-4.5"/></svg></a>
     </div>
     <div class="resources" role="group" aria-label="Project resources">
       <a href="https://github.com/recursci/AstroWM" target="_blank" rel="noopener noreferrer">
@@ -85,7 +98,7 @@
     </div>
   </div>
  </section>
- <section id="film" class="shell section">
+ <section id="film" class="shell section" tabindex="-1">
   <div id="overview"></div>
   <h2><span>01</span> Fast-forward the universe</h2>
   <figure class="cinema">
@@ -102,7 +115,7 @@
     <button data-time="99.59"><time>01:39</time>What we observed</button>
   </div>
  </section>
- <section id="explorer" class="shell section">
+ <section id="explorer" class="shell section" tabindex="-1">
   <h2 id="explore-title"><span>02</span> Explore a supernova</h2>
   <div class="observatory">
    <div class="field-panel">
@@ -148,7 +161,7 @@
   <h2><span>03</span> Recursive prediction-update loop</h2>
   <div id="architecture"></div>
  </section>
- <section id="benchmark" class="section">
+ <section id="benchmark" class="section" tabindex="-1">
   <div id="bench"></div>
   <div class="mosaic">
    <div class="wall" aria-hidden="true">
@@ -181,7 +194,7 @@
         </tbody>
       </table>
     </div>
-    <div class="sources">
+    <div class="sources" id="data-sources">
       <strong>Data sources</strong>
       <p>To request access to the data, follow the instructions on each provider’s website.</p>
       <ul>
@@ -199,7 +212,7 @@
    </section>
   </div>
  </section>
- <section id="citation" class="shell section compact">
+ <section id="citation" class="shell section compact" tabindex="-1">
   <h2><span>05</span> Cite this work</h2>
   <div class="bibtex">
     <button id="copy" type="button">Copy BibTeX</button>
@@ -219,11 +232,17 @@
  </section>
 </main>
 <footer class="shell footer">
- <span>AstroWM · 2026</span>
- <a href="#split">Data sources ↑</a>
- <a href="#top">Back to top ↑</a>
+ <p class="footer-project">
+  <a href="https://www.recursci.com/">Recur<span>Sci</span></a>
+  <span class="footer-divider" aria-hidden="true">/</span> AstroWM
+  <small>2026</small>
+ </p>
+ <nav class="footer-links" aria-label="Project footer">
+  <a href="#data-sources">Data sources <span aria-hidden="true">↑</span></a>
+  <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+ </nav>
 </footer>
-<script src="static/js/main.js?v=19.0"></script>
+<script src="static/js/main.js?v=20.0"></script>
 <script src="static/js/supernovae.js?v=8.0"></script>
 <script src="static/js/explorer.js?v=11.0"></script>
 <script src="static/js/model-panels.js?v=12.0"></script>
