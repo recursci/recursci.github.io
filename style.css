@@ -226,7 +226,8 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   --bleed: var(--nav);
   --sky-rise: clamp(120px, 22svh, 240px);
   scroll-margin-top: calc(-1 * var(--nav));
-  height: 200vh; height: calc(100dvh + 100svh);
+  height: calc(100vh + var(--steps) * 100vh);
+  height: calc(100dvh + var(--steps) * 100svh);
 }
 .is-enhanced .gallery-pin {
   position: sticky; top: 0; height: 100vh; height: 100dvh; padding-top: var(--bleed);
@@ -258,7 +259,15 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   position: relative; isolation: isolate; overflow: hidden; flex: 0 0 100%;
   display: flex; align-items: center; scroll-snap-align: start;
 }
-.gallery-slide + .gallery-slide { --light: var(--warm); }
+.gallery-placeholder > .particle-field {
+  position: absolute; inset: 0; z-index: -1;
+  width: 100%; height: 100%; pointer-events: none;
+}
+.gallery-placeholder { --light: var(--warm); }
+.is-enhanced .gallery-placeholder {
+  margin-top: calc(-1 * var(--bleed));
+  padding-top: var(--bleed);
+}
 /* Keep the controls stationary. The artwork dissolves in place, while the
    outgoing words clear the left edge before the new title comes into focus. */
 .is-enhanced .gallery-slide { grid-area: 1 / 1; mix-blend-mode: plus-lighter; }
@@ -330,7 +339,7 @@ h2 { font-size: clamp(52px, 4.7vw, 76px); line-height: 1.03; letter-spacing: -.0
   .gallery-count { word-spacing: .1em; }
   .gallery-slide { align-items: flex-end; padding-bottom: calc(12svh + 56px); }
   .gallery-slide > :is(img, .gallery-particles) {
-    width: max(116%, 90svh); height: 60%; top: 10%; left: 50%;
+    width: min(164vw, max(116%, 90svh)); height: 60%; top: 10%; left: 50%;
     transform: translateX(-70%); object-fit: contain; object-position: 70% center;
   }
   .gallery-slide h3 { font-size: min(13.2vw, 9svh, 98px); }

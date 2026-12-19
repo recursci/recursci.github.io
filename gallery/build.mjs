@@ -23,7 +23,9 @@ if (root !== out) {
 for (const [number, name, palette, accent] of [
   ['01', 'Blue Orbit', 'cool', '#a3e5fa'],
   ['02', 'Golden Jets', 'warm', '#ffc58a'],
-  ['03', 'Gravity Lens', 'lens', '#83f5d5']
+  ['03', 'Gravity Lens', 'lens', '#83f5d5'],
+  ['04', 'Binary Stars', 'binary', '#ff9eaa'],
+  ['05', 'Stardust Helix', 'helix', '#b8e6ff']
 ]) {
   const jpg = read((portable ? 'src/' : '../assets/gallery/') + number + '.jpg');
   if (root !== out) save('src/' + number + '.jpg', jpg);

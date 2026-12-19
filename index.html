@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Instrument+Sans:wght@400..600&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=gallery5">
   <script>document.documentElement.classList.add('m-enter')</script>
   <noscript>
     <style>
@@ -34,7 +34,8 @@
       @media (max-width: 640px) { .hero .wrap { padding-top: 135px; } }
     </style>
   </noscript>
-  <script src="./main.js" defer></script>
+  <script src="./gallery/particles.js?v=5" defer></script>
+  <script src="./main.js?v=gallery5" defer></script>
 </head>
 <body>
   <!-- recursci.com V3.1. Interactive star atlas and research directions. -->
@@ -123,7 +124,7 @@
         <div class="wrap gallery-head">
           <h2 id="projects-h">Research Gallery</h2>
           <p class="mono gallery-count" aria-live="polite" aria-atomic="true" hidden>
-            <span>01</span> / 02
+            <span>01</span> / <bdi></bdi>
           </p>
         </div>
         <div class="gallery-track">
@@ -145,15 +146,14 @@
               </a>
             </div>
           </article>
-          <article class="gallery-slide" aria-label="2 of 2">
-            <img src="assets/gallery/02.jpg" width="2160" height="1360" alt="" draggable="false" decoding="async" fetchpriority="low">
+          <!-- Insert new project slides before this single trailing placeholder. -->
+          <article class="gallery-slide gallery-placeholder">
+            <img src="assets/gallery/02.jpg" loading="lazy" width="2160" height="1360" alt="" draggable="false" decoding="async" fetchpriority="low">
             <canvas class="gallery-particles" data-palette="warm" width="27" height="17" aria-hidden="true"></canvas>
             <div class="wrap"><h3>Coming <span>soon</span></h3></div>
           </article>
         </div>
         <div class="wrap gallery-controls" role="group" aria-label="Gallery navigation" hidden>
-          <button class="gallery-step" type="button" aria-label="View page 1 of 2" aria-current="step"></button>
-          <button class="gallery-step" type="button" aria-label="View page 2 of 2"></button>
           <button class="gallery-prev" type="button" aria-label="Previous page" aria-disabled="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
           </button>

@@ -20,13 +20,75 @@ function createGalleryDust(canvases) {
   const STEPS = 320;
   const views = [...canvases].map(canvas => ({
     canvas, poster: canvas.previousElementSibling, warm: canvas.dataset.palette === 'warm',
-    lens: canvas.dataset.palette === 'lens', visible: false, time: 0, delay: 0, dirty: true, tier: 1, slow: 0
+    lens: canvas.dataset.palette === 'lens', effect: canvas.dataset.palette,
+    visible: false, time: 0, delay: 0, dirty: true, tier: 1, slow: 0
   }));
   const { sin, cos, exp, floor } = Math;
   const colors = [
     [[.15,.48,1], [.23,.71,1], [.57,.92,1], [.86,.97,1]],
     [[1,.42,.13], [1,.68,.29], [1,.86,.61], [.98,.94,.82]]
   ];
+
+  const rose = [[1,.09,.28],[1,.24,.37],[1,.49,.56],[1,.88,.84]];
+  const silver = [[.49,.81,1],[.66,.92,1],[.81,.98,1],[1,1,1]];
+
+  // Two offset stellar cores with mirrored tidal tails and a shared outer orbit.
+  function binaryStream(i, random) {
+    const path = new Float32Array((STEPS + 1) * 3);
+    const side = i%2 ? 1 : -1, phase = TAU*random(), outer = i%7 === 0;
+    const spread = random() + random() - 1;
+    const c = cos(-.66), s = sin(-.66);
+    for (let j=0; j<=STEPS; j++) {
+      const t = j/STEPS;
+      let x, y, light;
+      if (i%6 === 2 || i%6 === 3) {
+        const a = t*Math.PI;
+        x = -242*cos(a);
+        y = (109+52*spread)*sin(2*a) + 14*sin(3*a+phase);
+        light = .57*sin(a);
+      } else if (outer) {
+        const a = t*TAU;
+        x = (483+110*spread)*cos(a);
+        y = (349+115*spread)*sin(a) + 54*sin(3*a+phase);
+        light = .28 + .13*cos(a*2+phase);
+      } else {
+        const a = .14 + 8.7*(1-t)**1.38 + spread*.68 + .11*sin(phase+5*t);
+        const r = 15 + 352*t**1.45*(1+spread*.24);
+        x = side*(242 + r*cos(a));
+        y = side*(.83*r*sin(a) + 15*sin(phase+4*t));
+        light = (1-.45*t)*smooth(clamp((1-t)*7))*smooth(clamp(t*9));
+      }
+      path[j*3] = 1512 + c*x-s*y;
+      path[j*3+1] = 680 + s*x+c*y;
+      path[j*3+2] = light;
+    }
+    const cold = i%8 !== 0;
+    return { path, speed: i%6 === 2 ? .054 : outer ? .019 : -.04-.032*random(), cold, palette: cold ? rose : colors[1] };
+  }
+
+  // Fibres wind up opposite sides of a double helix. The depth term dims
+  // the rear strand and the short transverse paths carry light across it.
+  function helixStream(i, random) {
+    const path = new Float32Array((STEPS + 1) * 3);
+    const phase = TAU*random(), spread = (random()+random()-1);
+    const bridge = i%4 === 0;
+    const c = cos(.57), s = sin(.57);
+    for (let j=0; j<=STEPS; j++) {
+      const t = j/STEPS, u = bridge ? (i/4+.5)/28 : t;
+      const a = (u-.5)*10.7+.96 + (bridge ? 0 : .21*spread+.085*sin(phase+u*15));
+      const side = bridge ? 2*t-1 : (i%8 < 4 ? 1 : -1);
+      const r = bridge ? 208 : 218 + 37*spread + 15*cos(12*u+phase);
+      const x = side*r*sin(a);
+      const y = (u-.5)*1450 + (bridge ? 6*sin(t*Math.PI) : 14*sin(phase+u*9));
+      const depth = side*cos(a);
+      const end = smooth(clamp((.5-Math.abs(u-.5))*6));
+      path[j*3] = 1512 + x*c+y*s;
+      path[j*3+1] = 680 - x*s+y*c;
+      path[j*3+2] = end*(bridge ? .44*sin(t*Math.PI) : .84+.32*depth);
+    }
+    return { path, speed: bridge ? .12 : (i%4 === 3 ? -.031 : .033)*(.8+.5*random()),
+      cold: true, palette: i%3 ? colors[0] : silver };
+  }
 
   // Tilted accretion disk. The far side rises into a lensed arc. A second
   // image hugs the shadow, while a few faint streams orbit farther out.
@@ -98,8 +160,9 @@ function createGalleryDust(canvases) {
   }
 
   function seed(view) {
-    const rand = generator(view.lens ? 8093 : view.warm ? 7341 : 6315);
-    view.streams = Array.from({ length: 112 }, (_, i) => view.lens ? lensStream(i, rand) : stream(view.warm, i, rand));
+    const rand = generator({ lens: 8093, warm: 7341, binary: 9412, helix: 4613 }[view.effect] || 6315);
+    const build = { lens: lensStream, binary: binaryStream, helix: helixStream }[view.effect];
+    view.streams = Array.from({ length: 112 }, (_, i) => build ? build(i, rand) : stream(view.warm, i, rand));
     // Particle offsets form a soft cloud outside the thin, brighter threads.
     const count = compact.matches ? 15200 : 28400;
     view.points = new Float32Array(count * 7);
@@ -121,6 +184,85 @@ function createGalleryDust(canvases) {
     }));
   }
 
+  // The plate is constrained to its original aspect ratio. A transparent
+  // second canvas spans the whole slide so stars can enter from every edge.
+  function atmosphere(art, effect) {
+    const layer = document.createElement('canvas');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.className = 'particle-field';
+    art.after(layer);
+    const ctx = layer.getContext('2d');
+    if (!ctx) return { resize() {}, draw() {} };
+    const host = art.parentElement;
+    const random = generator(25807);
+    const grains = Array.from({ length: 1250 }, (_, i) => ({
+      // Distribute the phases over the entire cycle from the very first frame.
+      edge: i%4, along: random(), mode: i%3, phase: random(), period: 46+50*random(),
+      angle: TAU*random(), orbit: .06+.22*random(), bend: .32*(random()-.5),
+      depth: .12+.88*random()**3, u: random(), v: random(), bright: .26+.67*random()
+    }));
+    let width, height, cx, cy, radius, count;
+    let tx = 0, ty = 0, px = 0, py = 0, last = 0;
+    host.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const box = host.getBoundingClientRect();
+      tx = (e.clientX-box.left)/box.width-.5;
+      ty = (e.clientY-box.top)/box.height-.5;
+    }, { passive: true });
+    host.addEventListener('pointerleave', () => { tx = ty = 0; });
+
+    function resize() {
+      width = host.clientWidth;
+      height = host.clientHeight;
+      const ratio = Math.min(devicePixelRatio || 1, 1.5, 2200/Math.max(width,height));
+      layer.width = Math.round(width*ratio);
+      layer.height = Math.round(height*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      // In portrait and art-only mode the plate is translated left by 70%.
+      cx = art.offsetLeft + (getComputedStyle(art).transform === 'none' ? art.clientWidth*.7 : 0);
+      cy = art.offsetTop + art.clientHeight*.5;
+      radius = Math.min(art.clientWidth, art.clientHeight*27/17);
+      count = Math.min(grains.length, Math.round(225 + width*height/1420));
+    }
+
+    function draw(time, spark) {
+      const follow = 1-exp(-2.8*Math.min(.12,Math.max(0,time-last)));
+      last = time;
+      px += (tx-px)*follow;
+      py += (ty-py)*follow;
+      ctx.clearRect(0,0,width,height);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i=0; i<count; i++) {
+        const g = grains[i];
+        const phase = g.phase + time/g.period, t = phase-floor(phase);
+        const wave = time*.21 + g.angle;
+        let x = g.u*width, y = g.v*height, opacity = .79;
+        if (g.mode !== 0) {
+          // Outbound and inbound paths share the same gently curved geometry.
+          const d = g.mode === 1 ? t : 1-t;
+          const ex = g.edge < 2 ? g.edge*width : g.along*width;
+          const ey = g.edge < 2 ? g.along*height : (g.edge-2)*height;
+          const a = g.angle + .52*d;
+          const sx = cx+radius*g.orbit*cos(a), sy = cy+.73*radius*g.orbit*sin(a);
+          const turn = 4*g.bend*d*(1-d);
+          x = sx+(ex-sx)*d-(ey-sy)*turn;
+          y = sy+(ey-sy)*d+(ex-sx)*turn;
+          opacity = smooth(clamp((1-d)*11))*smooth(clamp(d*9));
+        }
+        x += (px*44+sin(wave)*17)*g.depth;
+        y += (py*36+cos(wave*.87+g.angle)*14)*g.depth;
+        // Feather the quiet zone around the title so entering stars never pop.
+        const text = width>height*1.1
+          ? clamp((.46-x/width)*12)*clamp((.2-Math.abs(y/height-.5))*12)
+          : clamp((y/height-.63)*10);
+        const size = 4+g.depth*14;
+        ctx.globalAlpha = opacity*g.bright*(.74+.25*sin(wave*1.4))*(1-.71*text);
+        ctx.drawImage(effect==='warm' && i%4===0 ? coldSpark : spark,x-size/2,y-size/2,size,size);
+      }
+    }
+    return { resize, draw };
+  }
+
   function arrange(view) {
     const { canvas } = view;
     const width = Math.min(canvas.clientWidth, canvas.clientHeight * 27/17);
@@ -139,24 +281,26 @@ function createGalleryDust(canvases) {
       view.black = view.clear[0];
       view.scale = units/80;
     }
+    view.field ||= atmosphere(canvas, view.effect);
+    view.field.resize();
     view.dirty = false;
   }
 
-  function sparkTexture(blue, jade = false) {
+  function sparkTexture(core, middle, edge) {
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = 64;
     const c = sprite.getContext('2d');
     const glow = c.createRadialGradient(32,32,0,32,32,32);
     glow.addColorStop(0,'#ffffff');
-    glow.addColorStop(.087,blue ? '#eafaff' : '#fff9e5');
-    glow.addColorStop(.15,jade ? '#8effebcc' : blue ? '#90e9ffac' : '#ffca74ac');
-    glow.addColorStop(.32,jade ? '#0ee3bd55' : blue ? '#369dff48' : '#ff8c3348');
-    glow.addColorStop(1,jade ? '#00988700' : blue ? '#0c56cc00' : '#b8491100');
+    glow.addColorStop(.087,core);
+    glow.addColorStop(.15,middle+'ac');
+    glow.addColorStop(.32,edge+'48');
+    glow.addColorStop(1,edge+'00');
     c.fillStyle = glow;
     c.fillRect(0,0,64,64);
     return sprite;
   }
-  let coldSpark, warmSpark, jadeSpark, mist;
+  let coldSpark, warmSpark, jadeSpark, roseSpark, mist;
   function haze() {
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = 192;
@@ -178,6 +322,10 @@ function createGalleryDust(canvases) {
     if (view.dirty) arrange(view);
     const { ctx: c, poster, canvas, scale, pixels, points, streams } = view;
     if (!c) return;
+    // The core and the surrounding dust share a clock. Use a slower orbital
+    // rate so even the shortest pass takes several seconds.
+    const elapsed = seconds;
+    seconds *= .55;
     const width = canvas.width, height = canvas.height;
     const rgba = pixels.data;
     view.clear.fill(view.black);
@@ -211,10 +359,29 @@ function createGalleryDust(canvases) {
       c.globalAlpha = (view.lens ? .84 : view.warm ? .69 : .645) + .033*sin(.63*seconds);
       c.drawImage(poster, 0, 0, 2160, 1360);
     }
-    coldSpark ||= sparkTexture(true);
-    warmSpark ||= sparkTexture(false);
-    if (view.lens) {
-      jadeSpark ||= sparkTexture(true, true);
+    coldSpark ||= sparkTexture('#eafaff','#90e9ff','#369dff');
+    warmSpark ||= sparkTexture('#fff9e5','#ffca74','#ff8c33');
+    jadeSpark ||= sparkTexture('#eafaff','#8effeb','#0ee3bd');
+    roseSpark ||= sparkTexture('#fff0ea','#ff96ad','#ff164a');
+    const cool = view.lens ? jadeSpark : view.effect === 'binary' ? roseSpark : coldSpark;
+    view.field.draw(elapsed, view.warm ? warmSpark : cool);
+    if (view.effect === 'binary') {
+      for (const side of [-1,1]) {
+        const x = 1512+side*242*cos(-.66), y = 680+side*242*sin(-.66);
+        c.globalAlpha = .73+side*.19*sin(seconds*1.4);
+        c.drawImage(roseSpark,x-148,y-148,296,296);
+        c.drawImage(warmSpark,x-221,y-8,442,16);
+      }
+    } else if (view.effect === 'helix') {
+      // Sweep a wave of light along the rungs, from bottom to top.
+      for (let i=0; i<28; i++) {
+        const { path } = streams[i*4];
+        const power = (.5+.5*cos(seconds*1.48+i*.41))**6;
+        const step = floor((.5+.49*sin(seconds*1.38+i*.27))*STEPS)*3;
+        c.globalAlpha = clamp(power*path[step+2]*2.4);
+        c.drawImage(coldSpark,path[step]-30,path[step+1]-30,60,60);
+      }
+    } else if (view.lens) {
       // A travelling concentration of light on the inner orbit.
       const { path } = streams[3];
       const t = (seconds*streams[3].speed + .49) % 1 * STEPS;
@@ -262,15 +429,16 @@ function createGalleryDust(canvases) {
       c.moveTo(x,y);
       for (let m=1; m<=4; m++) {
         const q = u - Math.sign(speed)*m*s.trail/4;
+        if ((view.effect === 'helix' || view.effect === 'binary') && floor(q) !== floor(u)) break;
         const v = (q-floor(q))*STEPS, k = floor(v)*3, t = v-floor(v);
         c.lineTo(path[k]*(1-t)+path[k+3]*t, path[k+1]*(1-t)+path[k+4]*t);
       }
-      c.strokeStyle = !cold ? '#ffc477' : view.lens ? '#89ffe0' : '#83dfff';
+      c.strokeStyle = !cold ? '#ffc477' : view.lens ? '#89ffe0' : view.effect === 'binary' ? '#ff9eaa' : '#83dfff';
       c.globalAlpha = clamp(power*.66);
       c.lineWidth = size*1.1;
       c.stroke();
       c.globalAlpha = clamp(power*1.48);
-      c.drawImage(!cold ? warmSpark : view.lens ? jadeSpark : coldSpark, x-12*size, y-12*size, 24*size, 24*size);
+      c.drawImage(cold ? cool : warmSpark, x-12*size, y-12*size, 24*size, 24*size);
     }
     c.restore();
   }

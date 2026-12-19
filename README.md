@@ -26,7 +26,7 @@
 
 ## Research Gallery
 
-每个项目占一页，最后留一页 Coming soon。新增项目时请遵循[占位页规则](docs/ui-design.md#research-gallery-占位页)。[粒子动效库](gallery/README.md)包含蓝色星环、金蓝双喷流、引力透镜和离线预览生成方法。
+每个项目占一页，最后留一页 Coming soon。新增项目时请遵循[占位页规则](docs/ui-design.md#research-gallery-占位页)。[粒子动效库](gallery/README.md)包含蓝色星环、金蓝双喷流、引力透镜、双星共舞、星尘螺旋和离线预览生成方法。
 
 ## 本地预览
 

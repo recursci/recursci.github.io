@@ -1,4 +1,8 @@
 /* The original projection is centred at 70% of the 2160 × 1360 plate. */
+.rs-particles > .particle-field {
+  position: absolute; inset: 0; z-index: -1;
+  width: 100%; height: 100%; pointer-events: none;
+}
 .rs-particles {
   position: relative;
   isolation: isolate;
@@ -6,7 +10,7 @@
   background: #020305;
   container-type: size;
 }
-.rs-particles > :is(img, canvas) {
+.rs-particles > :is(img, canvas[data-palette]) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -17,7 +21,7 @@
   z-index: -1;
 }
 @container (aspect-ratio <= 11/10) {
-  .rs-particles > :is(img, canvas) {
+  .rs-particles > :is(img, canvas[data-palette]) {
     width: min(166cqw, 90cqh);
     height: 60%;
     top: 10%;
@@ -26,7 +30,7 @@
   }
 }
 /* Optional centred artwork for use without a heading. */
-.rs-particles:is(.art-only, #clean:target) > :is(img, canvas) {
+.rs-particles:is(.art-only, #clean:target) > :is(img, canvas[data-palette]) {
   width: min(164cqw, 158.82cqh);
   height: 100%;
   top: 0;
