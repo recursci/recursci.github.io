@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{name}} · Coming soon · recursci.com</title>
+  <style>
+{{css}}
+  body { margin: 0; background: #020305; }
+  main { height: 100vh; height: 100dvh; display: flex; align-items: center; color: #f2f5f8; }
+  h1 {
+    margin: 0 5.6vw;
+    font: 500 min(6.15vw, 108px)/1.05 "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -.06em;
+  }
+  h1 span { color: {{accent}}; }
+  #clean:target :is(h1, button) { display: none; }
+  button {
+    position: absolute; right: 5.6vw; bottom: max(5vh, env(safe-area-inset-bottom));
+    width: 46px; height: 46px; padding: 0; color: {{accent}};
+    border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+    border-radius: 50%; background: #02030580; cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+  button:hover { background: #ffffff20; transform: translateY(-2px); }
+  button:active { transform: scale(.97); }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  button::before { content: ""; display: block; margin: auto; width: 5px; height: 14px; border-inline: 3px solid; }
+  button[data-paused="true"]::before {
+    width: 0; height: 0; border: 8px solid transparent; border-left: 12px solid; border-right: 0;
+    transform: translateX(2px);
+  }
+  @media (max-aspect-ratio: 11/10) {
+    h1 { position: absolute; bottom: 16%; font-size: min(13.2vw, 9vh, 98px); }
+    button { bottom: max(3vh, env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="rs-particles" id="clean">
+    <img src="{{poster}}" width="2160" height="1360" alt="">
+    <canvas data-palette="{{palette}}" width="27" height="17" aria-hidden="true"></canvas>
+    <h1>Coming <span>soon</span></h1>
+    <button type="button" data-rs-motion hidden aria-label="Pause animation"></button>
+  </main>
+  <script>
+{{script}}
+  </script>
+</body>
+</html>
