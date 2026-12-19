@@ -13,8 +13,8 @@
 | 需求 | 从哪里改 | 需要保留的边界 |
 | --- | --- | --- |
 | 首页、研究方向、画廊文案 | 根目录的 `index.html`、`style.css`、`main.js`、`assets/` | 首页的 AstroWM 副标题在 `.astro-tagline`。只改这行文字时，项目页保持原样。 |
-| AstroWM 内容或功能 | `astrowm/index.html` 及该目录的 `static/css/`、`static/js/`、`static/media/` | 首屏资源入口在 `.resources`，图标在 `static/media/icons/`。首页的同名 CSS 和 JS 独立维护。 |
-| 新项目页 | 新建独立目录，参考 `astrowm/index.html` 的导航、首屏和页脚 | 使用新项目自己的数据、链接和素材。需要在首页展示时，再按[画廊规则](docs/ui-design.md#research-gallery-导航与占位页)接入。 |
+| AstroWM 内容或功能 | [项目入口](projects/astrowm/index.html) 及 `projects/astrowm/static/` 下的 `css/`、`js/`、`media/` | 首屏资源入口在 `.resources`，图标在 `static/media/icons/`。项目页及其资源统一放在项目目录内。 |
+| 新项目页 | 新建 `projects/<项目名>/index.html`，目录名用小写，参考 `projects/astrowm/index.html` 的导航、首屏和页脚 | 将资源放在项目自己的 `static/` 下，用相对路径引用。需要在首页展示时，再按[画廊规则](docs/ui-design.md#research-gallery-导航与占位页)接入。 |
 | 画廊粒子动效 | 线上用 `gallery/particles.js` 和 `assets/gallery/`，由根目录 `main.js` 控制播放 | `gallery/` 下的 `player.js`、`particles.css`、`preview.html.in`、`build.mjs` 用于[独立预览](gallery/README.md#离线预览)。生成的离线包留在仓库外。 |
 | 全站品牌或共用交互 | 对照首页和各受影响项目页的实现，更新 [UI 设计规范](docs/ui-design.md) | 区分主站字标、域名和项目字标，避免全局替换。保留各页独有的导航和研究内容。 |
 
@@ -23,7 +23,7 @@
 - 修改首页文案或布局时，**保留内嵌素材和署名**。避免整页格式化，以免重写 `index.html` 中的 `#body-geometry` 和 `#artwork`。
 - **让画廊生成项目导航**。新项目放在唯一的 `.gallery-placeholder` 之前，填好 `h3` 和 `a[data-project-link]`。首页脚本会生成项目列表、页数和进度。保持 `gallery/particles.js` 在 `main.js` 前加载。
 - 视觉调整要**保留研究内容**，包括作者、机构、数据、指标、字幕、致谢和引用。改动 AstroWM 演示时，确认 `supernovae.js` 在 `explorer.js` 前加载，`model-panels.js` 在 `architecture.js` 前加载。
-- 常规页面改动要**保留域名和统计配置**。检查 `CNAME` 和每页一份 Cloudflare Web Analytics。修改已有 `?v=` 的资源时，只更新引用该资源的版本号，并检查路径大小写。
+- 常规页面改动要**保留域名和统计配置**。检查 `CNAME`，首页和各项目页各保留一份 Cloudflare Web Analytics。修改已有 `?v=` 的资源时，只更新引用该资源的版本号，并检查路径大小写。
 
 ## 页面预览与适配顺序
 
@@ -38,15 +38,17 @@
 
 ### 按改动补测
 
+- 新建项目页或改动首屏时，按[项目首屏对齐规范](docs/ui-design.md#项目首屏对齐)核对导航字标、标题、作者、操作区和页脚的左边缘。补测 1680px 宽屏，确认首屏与导航使用同一宽度上限。
 - 修改导航时，在 640px 和 641px 两侧检查首页菜单，并确认项目页始终显示左右字标。修改 AstroWM 资源行时，另测 500px 和 501px 两侧的图文排布。
 - 修改跨页入口时，从首页画廊点击 `View project`，核对项目地址。进入项目内容后用页脚 `Back to top ↑` 返回顶部。项目页左上字标按设计指向正式主站。
+- 迁移项目目录时，更新站内链接、文档和发布路径，确认导航与画廊直达 `projects/<项目名>/` 下的页面，样式、脚本、图片、视频和字幕均能加载。
 - 修改动效时，检查暂停、恢复和系统减少动态效果偏好。更多项目按 [UI 验收清单](docs/ui-design.md#提交前验收)选取。
 
 交付时写明实际打开的页面、视口、验证过的操作和未验证项。浏览器模拟视口与真机测试分开说明。
 
 ## 验收与发布
 
-1. **按范围验收**。页面改动按[上述顺序](#页面预览与适配顺序)验证，共用改动要跨页检查。只改文档时，检查相对链接和标题锚点。修改提示词时，保持 [README](README.md#页面更新提示词) 与[独立版](docs/ui-prompt.md)的提示词代码块一致。
-2. **提交前反向核对**。只暂存本次文件或代码片段。运行 `git diff --cached --check`、`git diff --cached --stat` 并审阅 `git diff --cached`。确认新增资源齐全，排除范围外的改动。例如，只改首页时，本次提交的文件列表里不应出现 `astrowm/`。保留他人已暂存和未暂存的工作。
+1. **按范围验收**。页面改动按[上述顺序](#页面预览与适配顺序)验证，共用改动要跨页检查。只改文档时，检查相对链接和标题锚点。页面更新提示词只在 [README](README.md#页面更新提示词) 中维护。
+2. **提交前反向核对**。只暂存本次文件或代码片段。运行 `git diff --cached --check`、`git diff --cached --stat` 并审阅 `git diff --cached`。确认新增资源齐全，排除范围外的改动。例如，只改首页时，本次提交的文件列表里不应出现 `projects/`。保留他人已暂存和未暂存的工作。
 3. **推送前核对两端**。向主分支发布前运行 `git fetch origin main`，用 `git log --left-right --oneline origin/main...HEAD` 检查远端和本地各自的提交。若远端有新提交，先整合再复测。冲突中按用户指定的页面分别保留版本，归属不明时保留双方内容并向用户确认。用 `git diff --name-status origin/main HEAD` 复核最终文件列表，禁止强推覆盖远端。
 4. **交付时区分本地、GitHub 和线上状态**。说明改动范围、实测结果和未验证项。推送后核对 GitHub 分支与提交号。涉及网页发布时，再检查 Pages 部署结果和正式网址上的改动。
