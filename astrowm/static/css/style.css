@@ -44,10 +44,18 @@ button{border:0;background:none;padding:0}
 .project-home{min-height:44px}
 .astrowm-wordmark{
  font-family:var(--display);font-weight:600;letter-spacing:-.056em;line-height:.99;padding:0 .09em .08em 0;
- background:linear-gradient(155deg,#fff 21%,#d8e9ff 50%,#87bdff 74%,#6190f2);
- background-clip:text;-webkit-background-clip:text;color:transparent
+ background:linear-gradient(155deg,#fff 21%,#d8e9ff 50%,#87bdff 74%,#6190f2)
 }
-@media(forced-colors:active){.astrowm-wordmark{background:none;color:CanvasText}.project-home .astrowm-wordmark{color:LinkText}}
+.hero-heading{font-size:clamp(80px,9.6vw,140px);margin-left:-.045em;text-align:center}
+.hero-heading h1{font-size:inherit;padding:0}
+/* Scale both lines together and account for the outer edges of the A and M. */
+.hero-subtitle{
+ font-size:.343em;line-height:1.12;letter-spacing:-.032em;
+ padding-inline:.04em .02em;text-align-last:justify;
+ background:linear-gradient(to bottom right,#d8e9ff,#87bdff 50%,#6190f2)
+}
+.astrowm-wordmark,.hero-subtitle{background-clip:text;-webkit-background-clip:text;color:transparent}
+@media(forced-colors:active){.astrowm-wordmark,.hero-subtitle{background:none;color:CanvasText}.project-home .astrowm-wordmark{color:LinkText}}
 .resources a:hover,.footer a:hover{color:white}
 .hero{position:relative;overflow:hidden;isolation:isolate}
 .hero:before{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(to bottom,transparent 46%,var(--bg)),linear-gradient(to right,#050912a1 12%,transparent 78%),url(../media/sky.jpg) center/cover;opacity:.72;z-index:-3;mask-image:linear-gradient(black 80%,transparent)}
@@ -64,7 +72,6 @@ button{border:0;background:none;padding:0}
 .beacon span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:12px/1.25 var(--mono);white-space:nowrap;text-shadow:0 1px 5px #02050b,0 0 16px black;padding:6px 9px;color:#e1ebfc;background:#040c19a8;border-radius:4px}
 .beacon:hover span{background:#d3e9ff;color:#081323;text-shadow:none}
 h1,h2{text-wrap:balance}
-h1{font-size:clamp(80px,9.6vw,140px);margin-left:-.045em}
 h2{font-family:var(--display);font-weight:500}
 .control-glyph{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .buttons{gap:27px;margin:36px 0 16px}
@@ -175,7 +182,7 @@ h2 span{color:#83baff;font:400 .72em/1 var(--mono);letter-spacing:-.055em;font-v
 @media(max-height:375px) and (orientation:landscape){:root{--bar:54px}}
 @media(max-width:760px), (max-width:1024px) and (max-aspect-ratio:4/5){
  .hero-content{padding:calc(var(--bar) + 44px) 0 14px;min-height:auto;align-items:center}
- h1{font-size:clamp(58px,17vw,102px);margin:0}
+ .hero-heading{font-size:clamp(58px,17vw,102px);margin:0}
  .astrowm-wordmark{padding-inline:.06em}
  .hero-sky{position:relative;width:100%;height:clamp(214px,69vw,398px);margin:2px 0}
  .universe{width:min(116vw,690px);top:50%;left:50%;mask-image:none}
@@ -199,6 +206,7 @@ h2 span{color:#83baff;font:400 .72em/1 var(--mono);letter-spacing:-.055em;font-v
  .credits sup{margin-left:1px}
 }
 @media(max-width:345px){
+ .hero-content{padding-top:calc(var(--bar) + 26px)}
  .author-row{display:contents}
  .authors{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px}
 }
