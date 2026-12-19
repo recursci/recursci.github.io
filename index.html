@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Instrument+Sans:wght@400..600&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=brand8">
+  <link rel="stylesheet" href="./style.css?v=nav9">
   <script>document.documentElement.classList.add('m-enter')</script>
   <noscript>
     <style>
@@ -35,7 +35,7 @@
     </style>
   </noscript>
   <script src="./gallery/particles.js?v=5" defer></script>
-  <script src="./main.js?v=gallery6" defer></script>
+  <script src="./main.js?v=nav7" defer></script>
 </head>
 <body>
   <!-- recursci.com V3.1. Interactive star atlas and research directions. -->
@@ -49,11 +49,10 @@
       <nav id="links" class="nav__links" aria-label="Main">
         <a href="#research">Our Vision</a>
         <div class="nav-gallery">
-          <a href="#projects">Research Gallery</a>
-          <button class="projects-toggle" type="button" aria-label="Research projects" aria-controls="project-links" aria-expanded="false" hidden>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
-          </button>
-          <ul id="project-links" hidden></ul>
+          <a href="#projects" aria-controls="project-links">Research Gallery</a>
+          <div id="project-links" hidden>
+            <ul aria-label="Research projects"></ul>
+          </div>
         </div>
         <a href="#contact">Contact</a>
       </nav>

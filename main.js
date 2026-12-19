@@ -22,8 +22,9 @@
   const nav = $('.nav');
   const menu = $('.nav__toggle');
   const galleryNav = $('.nav-gallery');
-  const projectsToggle = $('.projects-toggle');
+  const galleryLink = $('.nav-gallery > a');
   const projectLinks = $('#project-links');
+  const projectList = projectLinks.querySelector('ul');
   const motion = $('#motion');
   const clamp = value => Math.min(1, Math.max(0, value));
   const smooth = u => u * u * (3 - 2 * u);
@@ -41,18 +42,19 @@
       link.textContent = name;
       link.setAttribute('href', href);
       item.append(link);
-      projectLinks.append(item);
+      projectList.append(item);
     }
-    projectsToggle.hidden = !projectLinks.childElementCount;
+    setProjects(false);
   }
 
-  // The heading stays a regular anchor. Touch and keyboard users can open
-  // the separate disclosure, or use the inline list in the compact menu.
+  // The gallery name is still an anchor. Only a wide touch screen needs
+  // a first tap to reveal projects. The compact menu shows them inline.
   let projectTimer;
   function setProjects(open) {
     clearTimeout(projectTimer);
-    projectLinks.hidden = !open || projectsToggle.hidden;
-    projectsToggle.setAttribute('aria-expanded', String(!projectLinks.hidden));
+    projectLinks.hidden = !open || !projectList.childElementCount;
+    if (compact.matches || !projectList.childElementCount) galleryLink.removeAttribute('aria-expanded');
+    else galleryLink.setAttribute('aria-expanded', String(open));
   }
   galleryNav.addEventListener('pointerenter', e => {
     if (e.pointerType !== 'mouse' || compact.matches) return;
@@ -66,12 +68,14 @@
       projectTimer = setTimeout(() => setProjects(false), 120);
     }
   });
-  projectsToggle.addEventListener('click', () => setProjects(projectLinks.hidden));
-  galleryNav.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowDown' || compact.matches || projectsToggle.hidden || projectLinks.contains(e.target)) return;
+  galleryLink.addEventListener('focus', () => {
+    if (!compact.matches && galleryLink.matches(':focus-visible')) setProjects(true);
+  });
+  galleryLink.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' || !projectList.childElementCount) return;
     e.preventDefault();
     setProjects(true);
-    projectLinks.querySelector('a').focus();
+    projectList.querySelector('a').focus();
   });
   galleryNav.addEventListener('focusout', e => {
     if (!compact.matches && e.relatedTarget && !galleryNav.contains(e.relatedTarget)) setProjects(false);
@@ -85,15 +89,22 @@
   }
   menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   document.addEventListener('click', e => {
-    if (!menu.contains(e.target) && !projectsToggle.contains(e.target)) setMenu(false);
+    if (menu.contains(e.target)) return;
+    const touch = e.pointerType === 'touch' || (e.detail && matchMedia('(hover: none)').matches);
+    if (e.target === galleryLink && touch && !compact.matches && projectLinks.hidden && projectList.childElementCount) {
+      e.preventDefault();
+      setProjects(true);
+      return;
+    }
+    setMenu(false);
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (nav.classList.contains('open')) {
       setMenu(false);
       menu.focus();
-    } else if (!projectLinks.hidden) {
-      if (projectLinks.contains(document.activeElement)) projectsToggle.focus();
+    } else {
+      if (projectLinks.contains(document.activeElement)) galleryLink.focus();
       setProjects(false);
     }
   });

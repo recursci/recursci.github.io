@@ -95,41 +95,40 @@ body::before {
   .nav__links a:hover { color: var(--p-accent); }
 }
 .nav-gallery { position: relative; display: flex; align-items: center; }
-.projects-toggle {
-  width: 44px; height: 44px; margin-right: -14px; padding: 0 10px 0 0;
-  display: grid; place-items: center; color: var(--p-muted);
+.nav-gallery > a { position: relative; }
+.nav-gallery > a[aria-expanded="true"] { color: var(--p-accent); }
+.nav-gallery > a::after {
+  content: ""; position: absolute; inset: auto 0 4px; height: 1px;
+  background: var(--sci); opacity: .65; transform: scaleX(0); transition: transform .18s var(--ease);
 }
-.projects-toggle svg { transition: transform .2s var(--ease); }
-.projects-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-@media (min-width: 641px) {
-  .nav-gallery:has([aria-expanded="true"]) > :is(a, button),
-  .projects-toggle:is(:hover, :focus-visible) { color: var(--p-accent); }
-}
+.nav-gallery > a[aria-expanded="true"]::after { transform: scaleX(1); }
 #project-links {
-  position: absolute; top: 100%; left: -16px;
-  width: max-content; min-width: calc(100% + 12px); max-width: min(32vw, 280px);
+  position: absolute; top: 100%; left: 50%; translate: -50% 0;
+  width: max-content; min-width: 100%; max-width: min(32vw, 280px);
+}
+/* Feather into the sky, keeping the names legible over bright stars. */
+#project-links::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: -16px -40px -28px; background: rgb(2 3 5 / 90%);
+  mask-image: linear-gradient(transparent, black 22px, black calc(100% - 28px), transparent),
+              linear-gradient(90deg, transparent, black 44px, black calc(100% - 44px), transparent);
+  mask-composite: intersect;
+}
+#project-links ul {
   max-height: calc(100svh - var(--nav) - 16px); overflow-y: auto;
-  list-style: none; padding: 5px; border: 1px solid rgb(163 229 250 / 19%);
-  background: rgb(5 12 20 / 93%); backdrop-filter: blur(16px);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+  list-style: none; padding: 0; overscroll-behavior: contain;
 }
 #project-links a {
-  display: flex; justify-content: space-between; gap: 24px; padding: 8px 11px;
-  white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
-  font-size: 16px; transition: background .15s, color .15s;
+  display: flex; justify-content: center; padding: 6px 8px; text-align: center;
+  font-size: 16px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere;
+  outline-offset: -2px; transition: color .15s;
 }
-#project-links a::after {
-  content: "↗" / ""; color: var(--sci); font-size: 18px; transition: transform .15s;
-}
-#project-links a:is(:hover, :focus-visible) { color: var(--p-accent); background: rgb(103 212 250 / 9%); }
-@media (prefers-reduced-motion: no-preference) {
+#project-links a:is(:hover, :focus-visible) { color: var(--p-accent); }
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
   @keyframes show-projects {
     from { opacity: 0; transform: translateY(-5px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  #project-links a:is(:hover, :focus-visible)::after { transform: translate(2px, -2px); }
-}
-@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
   #project-links { animation: show-projects .2s var(--ease); }
 }
 
@@ -629,12 +628,13 @@ body:has(#motion.paused) .astro-spiral,
   }
   .open .nav__links a { min-height: 64px; font-size: 25px; border-top: 1px solid var(--hairline); }
   .nav-gallery { display: grid; min-width: 0; }
-  .projects-toggle { display: none; }
-  #project-links {
-    position: static; width: 100%; min-width: 0; max-width: none; max-height: none; overflow: visible;
-    padding: 0 0 12px 16px; border: none; background: none; backdrop-filter: none; box-shadow: none;
+  #project-links { position: static; translate: none; width: 100%; max-width: none; }
+  #project-links::before { content: none; }
+  #project-links ul { max-height: none; overflow: visible; padding: 0 0 12px 16px; }
+  #project-links a {
+    justify-content: start; text-align: left; min-height: 48px; font-size: 18px;
+    border: none; padding-inline: 0; color: var(--p-muted);
   }
-  #project-links a { min-height: 48px; font-size: 18px; border: none; padding-inline: 0 4px; }
   h1 { font-size: 25.6vw; }
   .hero__lead { max-width: 100%; font-size: 6.1vw; }
   .sky-controls { gap: 8px; }

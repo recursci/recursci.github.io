@@ -22,7 +22,7 @@
 
 ### 需求示例
 
-> 只调整 AstroWM 项目页的页脚。让 recursci.com、项目名和年份共用文字基线，保留原来的字号和颜色。窄屏放不下时，让 Back to top ↑ 换到下一行并靠右。请提供 1440px 和 390px 的页脚截图。
+> 只调整 AstroWM 项目页的页脚。让 recursci.com 和项目名共用文字基线，保留原来的字号和颜色。窄屏放不下时，让 Back to top ↑ 换到下一行并靠右。请提供 1440px 和 390px 的页脚截图。
 
 ## Research Gallery
 
