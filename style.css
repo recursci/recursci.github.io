@@ -648,10 +648,13 @@ body:has(#motion.paused) .astro-spiral,
       animation-timeline: view();
       animation-range: exit 18% exit 85%;
     }
-    .gallery {
-      animation: fade-section ease-out both;
+    /* WebKit can restore scroll before the view timeline catches up.
+       Fade only the entering first slide, starting at its sky's leading edge.
+       Outside this range the gallery must keep its normal full opacity. */
+    .gallery:has(.gallery-slide:first-child[aria-hidden="false"]) {
+      animation: fade-section ease-out;
       animation-timeline: view();
-      animation-range: entry 0% entry 52%;
+      animation-range: entry calc(-1 * var(--sky-rise, 0px)) entry 52%;
     }
     .gallery-controls:not(:focus-within, :hover) {
       animation: fade-section ease-out reverse both;
