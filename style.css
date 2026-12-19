@@ -65,10 +65,7 @@ body::before {
   --feather: linear-gradient(rgb(0 0 0 / 82%) 50%, transparent);
   -webkit-mask-image: var(--feather); mask-image: var(--feather);
 }
-.nav.open, .nav.open > .wrap > .nav__links {
-  background: rgb(4 9 17 / 85%);
-  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-}
+.nav.open { background: var(--p-surface); }
 .nav.open::before { display: none; }
 @media (forced-colors: active) {
   body::before, .nav::before { display: none; }
@@ -97,6 +94,44 @@ body::before {
 @media (hover: hover) {
   .nav__links a:hover { color: var(--p-accent); }
 }
+.nav-gallery { position: relative; display: flex; align-items: center; }
+.projects-toggle {
+  width: 44px; height: 44px; margin-right: -14px; padding: 0 10px 0 0;
+  display: grid; place-items: center; color: var(--p-muted);
+}
+.projects-toggle svg { transition: transform .2s var(--ease); }
+.projects-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+@media (min-width: 641px) {
+  .nav-gallery:has([aria-expanded="true"]) > :is(a, button),
+  .projects-toggle:is(:hover, :focus-visible) { color: var(--p-accent); }
+}
+#project-links {
+  position: absolute; top: 100%; left: -16px;
+  width: max-content; min-width: calc(100% + 12px); max-width: min(32vw, 280px);
+  max-height: calc(100svh - var(--nav) - 16px); overflow-y: auto;
+  list-style: none; padding: 5px; border: 1px solid rgb(163 229 250 / 19%);
+  background: rgb(5 12 20 / 93%); backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+}
+#project-links a {
+  display: flex; justify-content: space-between; gap: 24px; padding: 8px 11px;
+  white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
+  font-size: 16px; transition: background .15s, color .15s;
+}
+#project-links a::after {
+  content: "↗" / ""; color: var(--sci); font-size: 18px; transition: transform .15s;
+}
+#project-links a:is(:hover, :focus-visible) { color: var(--p-accent); background: rgb(103 212 250 / 9%); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes show-projects {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #project-links a:is(:hover, :focus-visible)::after { transform: translate(2px, -2px); }
+}
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+  #project-links { animation: show-projects .2s var(--ease); }
+}
 
 /* One screen for the hero. The stars behind the copy are dimmed in main.js. */
 .hero { position: relative; isolation: isolate; overflow: hidden; }
@@ -118,7 +153,7 @@ body::before {
 }
 .hero-text { width: max-content; max-width: 100%; }
 h1 {
-  width: max-content; font-size: min(7.9vw, 128px); margin-left: -.055em;
+  width: max-content; font-size: min(13vw, 211px); margin-left: -.055em;
   line-height: .96; letter-spacing: -.059em; white-space: nowrap;
 }
 .hero__lead {
@@ -566,7 +601,7 @@ body:has(#motion.paused) .astro-spiral,
   .sky { --horizon: linear-gradient(black 83%, rgb(0 0 0 / 80%) 90%, transparent 100%); }
   .hero .wrap { align-items: start; padding: max(14svh, 96px) 0 46svh; }
   .hero-text { width: 100%; }
-  h1 { font-size: min(11.6vw, 93px); }
+  h1 { font-size: min(19.1vw, 153px); }
   .hero__lead { max-width: min(100%, 600px); font-size: clamp(19px, 3vw, 24px); margin-top: 20px; }
   .hero-foot { bottom: max(2.4svh, 14px); }
 }
@@ -593,7 +628,14 @@ body:has(#motion.paused) .astro-spiral,
     max-height: calc(100svh - var(--nav)); overflow-y: auto;
   }
   .open .nav__links a { min-height: 64px; font-size: 25px; border-top: 1px solid var(--hairline); }
-  h1 { font-size: 15.6vw; }
+  .nav-gallery { display: grid; min-width: 0; }
+  .projects-toggle { display: none; }
+  #project-links {
+    position: static; width: 100%; min-width: 0; max-width: none; max-height: none; overflow: visible;
+    padding: 0 0 12px 16px; border: none; background: none; backdrop-filter: none; box-shadow: none;
+  }
+  #project-links a { min-height: 48px; font-size: 18px; border: none; padding-inline: 0 4px; }
+  h1 { font-size: 25.6vw; }
   .hero__lead { max-width: 100%; font-size: 6.1vw; }
   .sky-controls { gap: 8px; }
   h2 { font-size: clamp(42px, 11vw, 52px); }
@@ -613,7 +655,7 @@ body:has(#motion.paused) .astro-spiral,
   :root { --nav: 62px; }
   .hero .wrap { align-items: center; padding-block: 66px 60px; }
   .hero-foot { bottom: 6px; }
-  h1 { font-size: min(11svh, 7.9vw); }
+  h1 { font-size: min(18svh, 13vw); }
   .hero__lead { margin-top: 12px; font-size: 16px; max-width: 45vw; }
 }
 @media (max-height: 375px) and (orientation: landscape) {

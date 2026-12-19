@@ -16,6 +16,8 @@
 
 把新项目作为 `article.gallery-slide` 插入 `index.html` 的 `.gallery-track`，放在唯一的 `.gallery-placeholder` 前面。页码、进度条和滚动距离根据项目数生成。实际选择由 `main.js` 完成，单页只渲染选中的效果。接入页面时一起发布 `gallery/particles.js` 和 `assets/gallery/` 底图。
 
+首页导航自动使用每张项目页的 `h3` 标题和项目入口地址，顺序与画廊一致。给入口的 `a` 元素加上 `data-project-link`，尤其是同时提供论文或代码链接时。更新画廊后无需单独修改导航。Coming soon 不出现在项目列表中。
+
 五套共用一层全屏星尘。漂浮、向外扩散和从四周回流的粒子各占约三分之一。单程耗时 46–96 秒。鼠标轻微改变前后景的偏移，触摸操作留给画廊翻页。主体速度系数在 `particles.js` 的 `paint` 中，外围周期在 `atmosphere` 中。
 
 ## 离线预览

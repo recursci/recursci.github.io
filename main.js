@@ -21,24 +21,80 @@
   const hero = $('.hero');
   const nav = $('.nav');
   const menu = $('.nav__toggle');
+  const galleryNav = $('.nav-gallery');
+  const projectsToggle = $('.projects-toggle');
+  const projectLinks = $('#project-links');
   const motion = $('#motion');
   const clamp = value => Math.min(1, Math.max(0, value));
   const smooth = u => u * u * (3 - 2 * u);
 
-  // Navigation remains usable with JavaScript disabled. Escape also closes it.
+  // Use the gallery order, title and destination as the only project list.
+  function installProjectLinks(slides) {
+    for (const slide of slides) {
+      if (slide.classList.contains('gallery-placeholder')) continue;
+      const name = slide.querySelector('h3')?.textContent.trim();
+      const source = slide.querySelector('a[data-project-link]') || slide.querySelector('a[href]');
+      const href = source?.getAttribute('href')?.trim();
+      if (!name || !href || href.startsWith('#') || !['http:', 'https:', 'file:'].includes(source.protocol)) continue;
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.textContent = name;
+      link.setAttribute('href', href);
+      item.append(link);
+      projectLinks.append(item);
+    }
+    projectsToggle.hidden = !projectLinks.childElementCount;
+  }
+
+  // The heading stays a regular anchor. Touch and keyboard users can open
+  // the separate disclosure, or use the inline list in the compact menu.
+  let projectTimer;
+  function setProjects(open) {
+    clearTimeout(projectTimer);
+    projectLinks.hidden = !open || projectsToggle.hidden;
+    projectsToggle.setAttribute('aria-expanded', String(!projectLinks.hidden));
+  }
+  galleryNav.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse' || compact.matches) return;
+    clearTimeout(projectTimer);
+    projectTimer = setTimeout(() => setProjects(true), 150);
+  });
+  galleryNav.addEventListener('pointerleave', e => {
+    if (e.pointerType !== 'mouse' || compact.matches) return;
+    clearTimeout(projectTimer);
+    if (!projectLinks.contains(document.activeElement)) {
+      projectTimer = setTimeout(() => setProjects(false), 120);
+    }
+  });
+  projectsToggle.addEventListener('click', () => setProjects(projectLinks.hidden));
+  galleryNav.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' || compact.matches || projectsToggle.hidden || projectLinks.contains(e.target)) return;
+    e.preventDefault();
+    setProjects(true);
+    projectLinks.querySelector('a').focus();
+  });
+  galleryNav.addEventListener('focusout', e => {
+    if (!compact.matches && e.relatedTarget && !galleryNav.contains(e.relatedTarget)) setProjects(false);
+  });
+
   menu.hidden = false;
   function setMenu(open) {
     menu.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('open', open);
+    setProjects(open && compact.matches);
   }
   menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   document.addEventListener('click', e => {
-    if (!menu.contains(e.target)) setMenu(false);
+    if (!menu.contains(e.target) && !projectsToggle.contains(e.target)) setMenu(false);
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && nav.classList.contains('open')) {
+    if (e.key !== 'Escape') return;
+    if (nav.classList.contains('open')) {
       setMenu(false);
       menu.focus();
+    } else if (!projectLinks.hidden) {
+      if (projectLinks.contains(document.activeElement)) projectsToggle.focus();
+      setProjects(false);
     }
   });
   nav.addEventListener('focusout', e => {
@@ -2758,9 +2814,18 @@
       ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
       const first = ctx.measureText(text[0]);
       const last = ctx.measureText(text[text.length - 1]);
-      const start = -(first.actualBoundingBoxLeft || 0);
-      const end = last.width - (last.actualBoundingBoxRight || last.width)
-        + (parseFloat(style.letterSpacing) || 0);
+      let start = -(first.actualBoundingBoxLeft || 0);
+      let end = last.width - (last.actualBoundingBoxRight || last.width);
+      // WebKit can report the full advance as ink. Use Instrument Sans
+      // side bearings (in em) for the outer letters of these two lines.
+      if (!start && !end) {
+        const em = parseFloat(style.fontSize);
+        if (text.startsWith('r')) start = .073 * em;
+        if (text.startsWith('A')) start = .036 * em;
+        if (text.endsWith('i')) end = .067 * em;
+        if (text.endsWith('.')) end = .076 * em;
+      }
+      end += parseFloat(style.letterSpacing) || 0;
       return { start, width: node.getBoundingClientRect().width - start - end };
     };
     lead.style.fontSize = lead.style.marginLeft = '';
@@ -2914,6 +2979,7 @@
     // Keep the single placeholder last even when a project is appended.
     if (track.lastElementChild !== placeholder) track.append(placeholder);
     const slides = [...track.children].filter(el => el.matches('.gallery-slide'));
+    installProjectLinks(slides);
     const last = slides.length - 1;
     const page = n => String(n).padStart(2, '0');
     const limit = n => Math.max(0, Math.min(last, n));
