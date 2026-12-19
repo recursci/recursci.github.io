@@ -38,7 +38,7 @@
 ## 首屏、操作与内容
 
 - 首页使用站点字标和一句研究方向说明。项目首屏使用项目名、作者／机构和真实研究素材。天文项目可以用星系，其他项目选择与主题相关的图像。文字与图像在窄屏可以上下排列。
-- 项目首屏先选一个最重要的动作。AstroWM 用实心浅色按钮 `Watch the video` 跳到影片，用带下划线和向下箭头的 `Explore the sky` 跳到演示。GitHub、Hugging Face、Paper 和 BibTeX 作为较轻的图文链接放在下一行。根据新项目实际提供的资源取舍。
+- 项目首屏先选一个最重要的动作。AstroWM 用实心浅色按钮 `Watch the video` 跳到影片，用带下划线和向下箭头的 `Explore the sky` 跳到演示。GitHub、Hugging Face、Paper、LinkedIn 和 BibTeX 作为较轻的图文链接放在下一行。根据新项目实际提供的资源取舍。
 - 跳到页面或章节用带真实 `href` 的链接，切换播放、选择数据和打开菜单用原生按钮。主要按钮和导航链接给出至少 44px 的点击高度。图标按钮提供可读名称，装饰箭头对读屏隐藏。
 - 研究数据、图例、视频字幕和引用保留各自的语义。数据来源的标题与说明写成同一段，窄屏自然换行。现有格式为 `<p><strong>Data sources:</strong> To request access to the data, follow the instructions on each provider’s website.</p>`。
 
@@ -60,11 +60,11 @@
 
 ## 提交前验收
 
-在仓库根目录运行 `python3 -m http.server 8000`，打开 [本地首页](http://localhost:8000/) 和 [本地 AstroWM](http://localhost:8000/astrowm/index.html)。项目页左上角按设计指向正式主站。本地测试时可检查其链接地址，并用本地首页单独验证落地布局。
+按 [README 的本地预览说明](../README.md#本地预览)启动服务，打开[本地首页](http://127.0.0.1:8000/)和[本地 AstroWM](http://127.0.0.1:8000/astrowm/index.html)。项目页左上角按设计指向正式主站。本地测试时可检查其链接地址，并用本地首页单独验证落地布局。
 
 | 实测动作 | 通过条件 |
 | --- | --- |
-| 对照两页的 1440px 桌面、390px 手机和 320px 窄屏 | 导航左端对齐，两端字标完整，正文没有整页横向溢出。仅数据表等局部控件允许横向滚动 |
+| 按[预览与适配顺序](../AGENT.md)检查各视口 | 导航左端对齐，两端字标完整，资源图标和名称都可见，正文没有整页横向溢出。仅数据表等局部控件允许横向滚动 |
 | 在 640px 与 641px 间调整宽度，打开首页手机菜单后按 Escape | 首页正确切换菜单形态，Escape 关闭菜单并将焦点还给按钮。项目页在两个宽度都显示左右字标 |
 | 悬停 Research Gallery 并移入列表，再用键盘、触屏打开项目 | 项目顺序、名称和目标地址与画廊一致，无 Coming soon。离开列表或按 Escape 后可收起 |
 | 首页 Research Gallery → View project → 用首屏按钮进入内容 → 页脚 Back to top | 每个入口到达正确位置；章节标题可见；页脚右侧只有一个返回顶部的动作 |

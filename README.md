@@ -4,18 +4,18 @@
 
 ## 如何用 Coding Agent 更新页面
 
-1. 在编辑器中打开仓库根目录，确保 Coding Agent 能读取 [AGENTS.md](AGENTS.md) 和 [设计规范](docs/ui-design.md)。
-2. 复制下方提示词，在末尾补充要改的页面、具体需求和需要保留的内容。如果有新文案、图片或链接，一起提供给 Agent。
-3. 把整段内容发给 Agent。提交前，对照[验收清单](docs/ui-design.md#提交前验收)查看桌面和手机预览，并核对改动文件。
+1. 在编辑器中打开仓库根目录。先看 [AGENTS.md 中的代码边界](AGENTS.md#改动范围)，再查[设计规范](docs/ui-design.md)。
+2. 复制下方提示词，补充目标页面、具体需求、需要保留的内容和交付方式。附上新文案、图片或链接。
+3. 把整段内容发给 Agent。按 [AGENT.md](AGENT.md) 查看桌面、平板和手机效果，提交前核对[改动范围和发布检查](AGENTS.md#验收与发布)。
 
 ### 页面更新提示词
 
 ```text
-请先阅读仓库根目录的 `AGENTS.md` 和 `docs/ui-design.md`，严格遵循 recursci.com 的前端 UI 设计规范。
+请先读仓库根目录的 `AGENTS.md`，按 `docs/ui-design.md` 复用现有设计。先核对本地已有改动，只修改这次需求涉及的页面和文件，保留其他人的工作。
 
-首页以 `index.html` 为参考，新增项目子页面以 `astrowm/index.html` 为参考。保持全站品牌、导航、字体、配色、页脚和交互风格一致。
+首页参考 `index.html`，新项目页参考 `astrowm/index.html`。共用设计要跨页检查。按 `AGENT.md` 在浏览器先验证桌面，再适配平板和手机，最后复查桌面。
 
-完成后请按照规范中的验收清单进行桌面端和移动端测试。
+交付前核对文件差异，确认本次修改未涉及范围外的页面。说明实测页面、屏宽、结果和未验证项。按本次授权决定是否提交和推送。
 ```
 
 也可以将[独立版提示词](docs/ui-prompt.md)直接发给协作者。
@@ -26,7 +26,7 @@
 
 ## Research Gallery
 
-每个项目占一页，最后留一页 Coming soon。新增项目时请遵循[占位页规则](docs/ui-design.md#research-gallery-占位页)。[粒子动效库](gallery/README.md)包含蓝色星环、金蓝双喷流、引力透镜、双星共舞、星尘螺旋和离线预览生成方法。
+每个项目占一页，最后留一页 Coming soon。新增项目时请遵循[画廊导航与占位页规则](docs/ui-design.md#research-gallery-导航与占位页)。[粒子动效库](gallery/README.md)包含蓝色星环、金蓝双喷流、引力透镜、双星共舞、星尘螺旋和离线预览生成方法。
 
 ## 本地预览
 
