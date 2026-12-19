@@ -520,7 +520,6 @@ body:has(#motion.paused) .astro-spiral,
 .signature svg { display: block; width: 100%; height: auto; overflow: visible; }
 .letter { fill: rgb(242 245 248 / 29%); }
 .letter.ink-blue { fill: var(--sci); }
-.signature-domain { fill: #a7b3c0; fill-opacity: .42; }
 
 /* Each transparent SVG target spans one whole word, including the gaps.
    The dot and the stem of i share a single cast. */
